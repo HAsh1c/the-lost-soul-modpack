@@ -3,654 +3,943 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Lost Soul — Постапокалиптическая сборка Minecraft от SoulBlock Studio</title>
-  <meta name="description" content="Скачать The Lost Soul — хардкорную постапокалиптическую сборку Minecraft 1.21.1 NeoForge с авторской картой, сменой времён года, зимним выживанием, оружием и шейдерами от SoulBlock Studio.">
+  <title>The Lost Soul — SoulBlock Studio</title>
+  <meta name="description" content="The Lost Soul — хардкорная постапокалиптическая сборка Minecraft 1.21.1 NeoForge от SoulBlock Studio. Авторская карта, смена сезонов, зимнее выживание, оружие и фирменные шейдеры.">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <meta property="og:title" content="The Lost Soul — SoulBlock Studio">
-  <meta property="og:description" content="Постапокалиптическая сборка Minecraft 1.21.1 NeoForge с собственной картой, сезонами, оружием и фирменным лаунчером.">
+  <meta property="og:description" content="Постапокалиптическая сборка Minecraft 1.21.1 NeoForge с авторской картой, сезонами, оружием и собственным лаунчером.">
   <meta property="og:image" content="assets/hero_bg.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0a0c10;
-      --bg-elev: #11151c;
-      --bg-card: rgba(18, 22, 30, 0.78);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(232, 156, 69, 0.42);
-      --text: #e9edf3;
-      --muted: #98a2b3;
-      --accent: #e08b36;
-      --accent-bright: #f2a754;
-      --accent-glow: rgba(224, 139, 54, 0.24);
-      --radius: 14px;
-      --max-w: 1160px;
+      --bg: #07090d;
+      --surface: rgba(12, 16, 23, 0.72);
+      --surface-strong: rgba(15, 20, 29, 0.86);
+      --line: rgba(188, 206, 226, 0.11);
+      --line-hover: rgba(212, 146, 76, 0.45);
+      --text: #e6ecf2;
+      --muted: #8f9ead;
+      --dim: #647384;
+      --amber: #d4924c;
+      --amber-soft: #e6b073;
+      --amber-glow: rgba(212, 146, 76, 0.25);
+      --ice: #a7bfd6;
+      --radius: 12px;
+      --max-w: 1180px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; background: var(--bg); }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Fixed atmospheric night backdrop for lower page */
+    .page-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(122, 152, 184, 0.10), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 85% 90%, rgba(212, 146, 76, 0.06), transparent 70%),
+        url('assets/night_bg.jpg') center center / cover no-repeat;
+      opacity: 0.22;
+      filter: saturate(0.75) contrast(1.08);
+      pointer-events: none;
+    }
+    .page-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(180deg, rgba(7, 9, 13, 0.55) 0%, rgba(7, 9, 13, 0.88) 45%, rgba(7, 9, 13, 0.96) 100%);
+      pointer-events: none;
     }
 
-    a { color: inherit; text-decoration: none; }
+    /* Subtle film grain */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
 
     /* Navbar */
     .nav {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 100;
-      background: rgba(10, 12, 16, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(7, 9, 13, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
     }
     .nav-inner {
       max-width: var(--max-w);
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 13px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      font-size: 15px;
+      gap: 11px;
     }
     .brand img {
       width: 30px;
       height: 30px;
-      border-radius: 7px;
+      border-radius: 6px;
       object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .brand-text {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      font-size: 14px;
+      color: var(--text);
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
-      font-size: 14px;
+      gap: 28px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
       color: var(--muted);
     }
+    .nav-links a { transition: color 0.2s; }
     .nav-links a:hover { color: var(--text); }
-    .nav-cta {
+    .nav-dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       padding: 8px 16px;
-      border-radius: 9px;
-      background: var(--accent);
-      color: #101216;
-      font-weight: 700;
+      border-radius: 8px;
+      background: rgba(212, 146, 76, 0.14);
+      border: 1px solid rgba(212, 146, 76, 0.42);
+      color: var(--amber-soft);
       font-size: 13px;
-      transition: background 0.2s, transform 0.15s;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
       white-space: nowrap;
     }
-    .nav-cta:hover { background: var(--accent-bright); transform: translateY(-1px); }
+    .nav-dl:hover {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #0b0d11;
+    }
 
     /* Hero */
     .hero {
       position: relative;
-      min-height: 92vh;
+      min-height: 100vh;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      padding: 110px 20px 80px;
+      align-items: center;
+      padding: 116px 24px 72px;
       text-align: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: -4%;
+      z-index: 0;
+      background: url('assets/hero_bg.jpg') center center / cover no-repeat;
+      filter: brightness(0.68) contrast(1.06) saturate(0.92);
+      animation: slowDrift 28s ease-in-out infinite alternate;
+    }
+    @keyframes slowDrift {
+      0%   { transform: scale(1.02) translate3d(0, 0, 0); }
+      100% { transform: scale(1.08) translate3d(-1.2%, -0.8%, 0); }
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
       background:
-        linear-gradient(180deg, rgba(10, 12, 16, 0.45) 0%, rgba(10, 12, 16, 0.72) 55%, var(--bg) 100%),
-        url('assets/hero_bg.jpg') center center / cover no-repeat;
+        radial-gradient(ellipse 75% 65% at 50% 42%, rgba(7, 9, 13, 0.18) 0%, rgba(7, 9, 13, 0.72) 78%, rgba(7, 9, 13, 0.94) 100%),
+        linear-gradient(180deg, rgba(7, 9, 13, 0.55) 0%, rgba(7, 9, 13, 0.12) 32%, rgba(7, 9, 13, 0.65) 78%, var(--bg) 100%);
+    }
+    #mist-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
     }
     .hero-content {
+      position: relative;
+      z-index: 3;
       max-width: 820px;
       margin: 0 auto;
-      position: relative;
-      z-index: 2;
     }
-    .studio-pill {
+    .studio-kicker {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(17, 21, 28, 0.8);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      letter-spacing: 0.08em;
+      gap: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: var(--accent-bright);
-      margin-bottom: 22px;
+      color: var(--ice);
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(10, 14, 20, 0.62);
+      border: 1px solid rgba(188, 206, 226, 0.16);
+      backdrop-filter: blur(10px);
+      margin-bottom: 26px;
+    }
+    .studio-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
     }
     .hero-logo {
       max-width: min(560px, 88vw);
       height: auto;
-      margin: 0 auto 20px;
+      margin: 0 auto 22px;
       display: block;
-      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.75));
+      filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.85));
     }
     .hero-sub {
-      font-size: clamp(16px, 2.2vw, 19px);
-      color: #d0d7e2;
-      max-width: 660px;
-      margin: 0 auto 30px;
+      font-size: clamp(15px, 2vw, 18px);
+      color: #ced8e3;
+      max-width: 620px;
+      margin: 0 auto 36px;
+      font-weight: 400;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
     }
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 42px;
     }
     .btn-primary {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 15px 28px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent) 0%, #c97324 100%);
-      color: #0d0f13;
-      font-weight: 800;
-      font-size: 16px;
-      box-shadow: 0 10px 28px var(--accent-glow);
-      transition: transform 0.18s, box-shadow 0.2s, filter 0.2s;
+      gap: 11px;
+      padding: 15px 30px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #df9d56 0%, #bd7832 100%);
+      color: #0b0d11;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 12px 34px rgba(212, 146, 76, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
     }
     .btn-primary:hover {
       transform: translateY(-2px);
-      filter: brightness(1.07);
-      box-shadow: 0 14px 36px rgba(224, 139, 54, 0.36);
+      filter: brightness(1.06);
+      box-shadow: 0 16px 42px rgba(212, 146, 76, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.4);
     }
-    .btn-secondary {
+    .btn-ghost {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       padding: 15px 24px;
-      border-radius: 12px;
-      background: rgba(20, 25, 34, 0.82);
-      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(11, 15, 22, 0.68);
+      border: 1px solid rgba(188, 206, 226, 0.18);
       color: var(--text);
       font-weight: 600;
-      font-size: 15px;
-      backdrop-filter: blur(8px);
-      transition: border-color 0.2s, background 0.2s, transform 0.18s;
+      font-size: 14px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
     }
-    .btn-secondary:hover {
-      border-color: var(--border-hover);
-      background: rgba(28, 35, 48, 0.92);
+    .btn-ghost:hover {
+      border-color: var(--line-hover);
+      background: rgba(18, 24, 34, 0.84);
       transform: translateY(-2px);
     }
-    .meta-row {
-      display: flex;
+
+    /* Telemetry Strip */
+    .telemetry {
+      display: inline-flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px 22px;
-      font-size: 13px;
-      color: var(--muted);
+      gap: 0;
+      background: rgba(10, 14, 20, 0.66);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      backdrop-filter: blur(12px);
+      overflow: hidden;
     }
-    .meta-row span strong { color: var(--text); font-weight: 600; }
+    .tele-item {
+      padding: 11px 20px;
+      border-right: 1px solid var(--line);
+      text-align: left;
+    }
+    .tele-item:last-child { border-right: none; }
+    .tele-label {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 2px;
+    }
+    .tele-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .tele-val.accent { color: var(--amber-soft); }
 
     /* Sections */
     .section {
       max-width: var(--max-w);
       margin: 0 auto;
-      padding: 72px 20px;
+      padding: 88px 24px;
+      position: relative;
     }
     .section-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
-      margin-bottom: 42px;
+      margin-bottom: 48px;
     }
     .section-kicker {
-      font-size: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--accent-bright);
-      font-weight: 700;
-      margin-bottom: 8px;
+      color: var(--amber);
+      margin-bottom: 10px;
     }
     .section-title {
-      font-size: clamp(24px, 3.4vw, 34px);
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      margin-bottom: 10px;
+      font-family: "Cinzel", serif;
+      font-size: clamp(24px, 3.4vw, 36px);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin-bottom: 12px;
     }
     .section-desc {
       color: var(--muted);
-      max-width: 620px;
-      margin: 0 auto;
+      max-width: 580px;
       font-size: 15px;
     }
 
-    /* Feature Grid */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 18px;
-    }
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-    .card:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-3px);
-    }
-    .card-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: rgba(224, 139, 54, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      margin-bottom: 14px;
-    }
-    .card h3 {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .card p {
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    /* Gallery */
+    /* Gallery 2x2 Cinematic Grid */
     .gallery {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
     }
     .shot {
       position: relative;
       border-radius: var(--radius);
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       aspect-ratio: 16 / 9;
-      cursor: pointer;
-      background: var(--bg-elev);
+      cursor: zoom-in;
+      background: #0b0e14;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .shot:hover {
+      border-color: var(--line-hover);
+      transform: translateY(-3px);
     }
     .shot img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.35s ease;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s;
+      filter: brightness(0.92);
     }
-    .shot:hover img { transform: scale(1.04); }
+    .shot:hover img {
+      transform: scale(1.045);
+      filter: brightness(1.02);
+    }
+    .shot-cap {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 28px 18px 14px;
+      background: linear-gradient(180deg, transparent 0%, rgba(7, 9, 13, 0.86) 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #d6e0ea;
+    }
+    .shot-cap span:last-child {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: border-color 0.25s, background 0.25s, transform 0.25s;
+    }
+    .panel:hover {
+      border-color: var(--line-hover);
+      background: var(--surface-strong);
+      transform: translateY(-3px);
+    }
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .panel-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: rgba(212, 146, 76, 0.09);
+      border: 1px solid rgba(212, 146, 76, 0.22);
+      color: var(--amber-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .panel-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.12em;
+    }
+    .panel h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .panel p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.62;
+    }
 
     /* Changelog */
     .release-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 28px;
+      padding: 32px;
     }
     .release-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 18px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
     }
     .release-badge {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .tag-pill {
+      font-family: "JetBrains Mono", monospace;
       padding: 5px 12px;
-      border-radius: 8px;
-      background: rgba(224, 139, 54, 0.16);
-      color: var(--accent-bright);
-      font-weight: 800;
-      font-size: 14px;
+      border-radius: 7px;
+      background: rgba(212, 146, 76, 0.14);
+      border: 1px solid rgba(212, 146, 76, 0.34);
+      color: var(--amber-soft);
+      font-weight: 600;
+      font-size: 13px;
     }
-    .release-date { font-size: 13px; color: var(--muted); }
-    .changelog-body h3 {
-      font-size: 16px;
-      color: var(--accent-bright);
-      margin: 18px 0 8px;
+    .release-date {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: var(--muted);
     }
-    .changelog-body h3:first-child { margin-top: 0; }
-    .changelog-body ul {
+    .changelog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px 32px;
+    }
+    .changelog-group h3 {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--amber-soft);
+      margin-bottom: 12px;
+    }
+    .changelog-group ul {
       list-style: none;
       display: grid;
-      gap: 6px;
+      gap: 8px;
     }
-    .changelog-body li {
+    .changelog-group li {
       position: relative;
-      padding-left: 16px;
+      padding-left: 15px;
       font-size: 14px;
-      color: #cfd6e1;
+      color: #c8d2de;
     }
-    .changelog-body li::before {
-      content: "•";
+    .changelog-group li::before {
+      content: "";
       position: absolute;
       left: 0;
-      color: var(--accent);
-      font-weight: 700;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+      opacity: 0.85;
     }
-    .changelog-body code {
-      background: rgba(255, 255, 255, 0.07);
+    .changelog-group code {
+      font-family: "JetBrains Mono", monospace;
+      background: rgba(188, 206, 226, 0.08);
       padding: 1px 6px;
-      border-radius: 5px;
-      font-size: 13px;
-      color: #f3c892;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #e8c398;
     }
 
     /* Install & Requirements */
     .two-col {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 18px;
     }
     .step-list {
       display: grid;
-      gap: 14px;
-      margin-top: 14px;
+      gap: 18px;
+      margin-top: 18px;
     }
     .step {
       display: flex;
-      gap: 14px;
+      gap: 16px;
       align-items: flex-start;
     }
     .step-num {
       flex-shrink: 0;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
-      background: rgba(224, 139, 54, 0.16);
-      color: var(--accent-bright);
-      font-weight: 800;
-      font-size: 14px;
+      background: rgba(212, 146, 76, 0.11);
+      border: 1px solid rgba(212, 146, 76, 0.28);
+      color: var(--amber-soft);
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      font-size: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .step h4 { font-size: 15px; margin-bottom: 2px; }
-    .step p { font-size: 14px; color: var(--muted); }
+    .step h4 { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+    .step p { font-size: 13.5px; color: var(--muted); }
 
     .req-table {
       display: grid;
-      gap: 10px;
-      margin-top: 14px;
+      gap: 8px;
+      margin-top: 18px;
     }
     .req-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(188, 206, 226, 0.04);
+      border: 1px solid rgba(188, 206, 226, 0.06);
+      font-size: 13.5px;
     }
     .req-row span:first-child { color: var(--muted); }
-    .req-row span:last-child { font-weight: 600; text-align: right; }
+    .req-row span:last-child {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      color: var(--text);
+      text-align: right;
+    }
 
-    /* Socials / Community */
+    /* Social Hub */
     .social-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 14px;
     }
     .social-card {
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 16px 18px;
+      padding: 18px 20px;
       border-radius: var(--radius);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      transition: border-color 0.2s, transform 0.18s, background 0.2s;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      transition: border-color 0.22s, background 0.22s, transform 0.22s;
     }
     .social-card:hover {
-      border-color: var(--border-hover);
-      background: rgba(26, 32, 44, 0.9);
+      border-color: var(--line-hover);
+      background: var(--surface-strong);
       transform: translateY(-2px);
     }
     .social-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 9px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(188, 206, 226, 0.06);
+      border: 1px solid rgba(188, 206, 226, 0.1);
     }
-    .social-icon svg { width: 20px; height: 20px; fill: currentColor; }
-    .social-tg { color: #38bdf8; }
-    .social-yt { color: #f87171; }
-    .social-tt { color: #f472b6; }
-    .social-dc { color: #818cf8; }
-    .social-gh { color: #e2e8f0; }
-    .social-meta strong { display: block; font-size: 14px; }
-    .social-meta span { display: block; font-size: 12px; color: var(--muted); }
+    .social-icon svg { width: 19px; height: 19px; fill: currentColor; }
+    .c-tg { color: #5ec2f2; }
+    .c-yt { color: #ef6f6c; }
+    .c-tt { color: #e879a8; }
+    .c-dc { color: #8c98f2; }
+    .c-gh { color: #d8e1ea; }
+    .social-meta strong { display: block; font-size: 14px; font-weight: 600; }
+    .social-meta span {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
 
     /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
       z-index: 999;
-      background: rgba(5, 7, 10, 0.92);
+      background: rgba(4, 6, 9, 0.94);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
       cursor: zoom-out;
     }
     .lightbox.open { display: flex; }
     .lightbox img {
       max-width: 94vw;
       max-height: 90vh;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
     }
 
     /* Footer */
     footer {
-      border-top: 1px solid var(--border);
-      padding: 32px 20px 44px;
+      border-top: 1px solid var(--line);
+      padding: 36px 24px 48px;
       text-align: center;
-      color: var(--muted);
+      color: var(--dim);
       font-size: 13px;
     }
-    footer .studio-name {
+    .footer-brand {
+      font-family: "Cinzel", serif;
+      letter-spacing: 0.14em;
       color: var(--text);
-      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 960px) {
+      .grid-3, .social-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
       .nav-links { display: none; }
-      .hero { min-height: 82vh; padding-top: 96px; }
-      .release-box { padding: 20px; }
+      .gallery, .grid-3, .social-grid { grid-template-columns: 1fr; }
+      .tele-item { border-right: none; border-bottom: 1px solid var(--line); width: 100%; text-align: center; }
+      .tele-item:last-child { border-bottom: none; }
+      .telemetry { width: 100%; max-width: 340px; }
+      .section { padding: 64px 18px; }
+      .release-box { padding: 22px; }
     }
   </style>
 </head>
 <body>
+  <div class="page-backdrop" aria-hidden="true"></div>
+  <div class="page-vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
   <header class="nav">
     <div class="nav-inner">
       <a href="#" class="brand">
         <img src="assets/icon.png" alt="The Lost Soul">
-        <span>THE LOST SOUL</span>
+        <span class="brand-text">THE LOST SOUL</span>
       </a>
       <nav class="nav-links">
+        <a href="#gallery">Атмосфера</a>
         <a href="#features">Особенности</a>
-        <a href="#gallery">Скриншоты</a>
         <a href="#changelog">Обновление</a>
         <a href="#install">Установка</a>
-        <a href="#community">Сообщество</a>
+        <a href="#community">SoulBlock Studio</a>
       </nav>
-      <a id="nav-download" class="nav-cta" href="https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest/download/TheLostSoul.exe">Скачать</a>
+      <a id="nav-download" class="nav-dl" href="https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest/download/TheLostSoul.exe">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Скачать</span>
+      </a>
     </div>
   </header>
 
   <section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <canvas id="mist-canvas" aria-hidden="true"></canvas>
+
     <div class="hero-content">
-      <div class="studio-pill">SoulBlock Studio • Minecraft 1.21.1 NeoForge</div>
+      <div class="studio-kicker">
+        <span class="studio-dot"></span>
+        <span>SoulBlock Studio • Minecraft 1.21.1 NeoForge</span>
+      </div>
       <img class="hero-logo" src="assets/logo.png" alt="The Lost Soul">
       <p class="hero-sub">
-        Хардкорная постапокалиптическая сборка с собственной огромной картой, плавной сменой времён года, зимним выживанием, тактическим оружием и фирменными шейдерами.
+        Атмосферное постапокалиптическое выживание на авторской карте с плавной сменой времён года, суровыми метелями, тактическим оружием и фирменными шейдерами.
       </p>
+
       <div class="hero-actions">
         <a id="hero-download" class="btn-primary" href="https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest/download/TheLostSoul.exe">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1zm-7 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></svg>
-          <span>Скачать лаунчер (Windows)</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Скачать TheLostSoul.exe</span>
         </a>
-        <a class="btn-secondary" href="https://t.me/The_Lost_Sou1" target="_blank" rel="noopener">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        <a class="btn-ghost" href="https://t.me/The_Lost_Sou1" target="_blank" rel="noopener">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
           <span>ТГК сборки</span>
         </a>
       </div>
-      <div class="meta-row">
-        <span>Актуальная версия: <strong id="hero-version">v0.3.6</strong></span>
-        <span>Лаунчер: <strong id="hero-size">41 КБ</strong></span>
-        <span>Платформа: <strong>Windows 10 / 11 (x64)</strong></span>
-        <span>Бесплатно • <strong>Автоустановка Java 21</strong></span>
-      </div>
-    </div>
-  </section>
 
-  <section id="features" class="section">
-    <div class="section-head">
-      <div class="section-kicker">Особенности сборки</div>
-      <h2 class="section-title">Выживание в суровой Зоне</h2>
-      <p class="section-desc">Каждая механика — от погоды и температуры до баллистики и звука — работает на плотную атмосферу постапокалипсиса.</p>
-    </div>
-    <div class="grid-3">
-      <div class="card">
-        <div class="card-icon">❄️</div>
-        <h3>Сезоны и зимнее выживание</h3>
-        <p>Плавная смена времён года по всему миру без фризов (1 сезон = 90 игровых дней, 1 день = 1.5 реальных часа), метели, густой 3D-туман, температура тела, болезни и тёплая экипировка.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🗺️</div>
-        <h3>Авторская карта мира</h3>
-        <p>Уникальный проработанный мир, автоматически подгружаемый при создании сохранения, с атмосферными локациями, лесами, горами и точками интереса.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🔫</div>
-        <h3>Оружие, классы и медицина</h3>
-        <p>Тактический арсенал TaCZ, система выбора класса, реалистичные ранения First Aid, рюкзаки, противогазы и кастомные контейнеры с лутом.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🌅</div>
-        <h3>Фирменные шейдеры и графика</h3>
-        <p>Доработанный шейдерпак Radiance v10 Reborn с поддержкой NVIDIA, AMD и Intel, косым дождём и метелью, 3D-листвой на подзоле и перерисованными иконками.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">☢️</div>
-        <h3>Атмосфера и опасности</h3>
-        <p>Выбросы, глобальная радиация, радиоперехваты, умные патрули и фракции, 3D-физика звука SoundPhysics и проработанные пещеры.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🚀</div>
-        <h3>Собственный лаунчер</h3>
-        <p>Скачивает и обновляет сборку, карту и Java 21 в пару кликов. Работает на любых дисках и с русскими буквами в путях Windows.</p>
+      <div class="telemetry">
+        <div class="tele-item">
+          <span class="tele-label">Релиз</span>
+          <span class="tele-val accent" id="hero-version">v0.3.6</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">Лаунчер</span>
+          <span class="tele-val" id="hero-size">41 КБ</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">Платформа</span>
+          <span class="tele-val">Windows 10/11 x64</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">Java 21</span>
+          <span class="tele-val">Автоустановка</span>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="gallery" class="section">
     <div class="section-head">
-      <div class="section-kicker">Галерея</div>
-      <h2 class="section-title">Кадры из игры</h2>
-      <p class="section-desc">Нажмите на любой скриншот, чтобы открыть его в полном размере.</p>
+      <div class="section-kicker">Мир The Lost Soul</div>
+      <h2 class="section-title">Атмосфера Зоны</h2>
+      <p class="section-desc">Туманные хвойные леса, заброшенные кордоны, вышки связи и меняющиеся сезоны. Нажмите на кадр для полноэкранного просмотра.</p>
     </div>
     <div class="gallery">
-      <div class="shot" data-full="assets/shot1.jpg"><img src="assets/shot1.jpg" alt="Скриншот The Lost Soul 1" loading="lazy"></div>
-      <div class="shot" data-full="assets/shot2.jpg"><img src="assets/shot2.jpg" alt="Скриншот The Lost Soul 2" loading="lazy"></div>
-      <div class="shot" data-full="assets/shot3.jpg"><img src="assets/shot3.jpg" alt="Скриншот The Lost Soul 3" loading="lazy"></div>
-      <div class="shot" data-full="assets/shot4.jpg"><img src="assets/shot4.jpg" alt="Скриншот The Lost Soul 4" loading="lazy"></div>
+      <div class="shot" data-full="assets/shot1.jpg">
+        <img src="assets/shot1.jpg" alt="Заброшенный кордон" loading="lazy">
+        <div class="shot-cap"><span>Заброшенный кордон</span><span>01 / 04</span></div>
+      </div>
+      <div class="shot" data-full="assets/shot2.jpg">
+        <img src="assets/shot2.jpg" alt="Радиовышка у реки" loading="lazy">
+        <div class="shot-cap"><span>Радиовышка у реки</span><span>02 / 04</span></div>
+      </div>
+      <div class="shot" data-full="assets/shot3.jpg">
+        <img src="assets/shot3.jpg" alt="Ночной туман над водой" loading="lazy">
+        <div class="shot-cap"><span>Ночной туман над водой</span><span>03 / 04</span></div>
+      </div>
+      <div class="shot" data-full="assets/shot4.jpg">
+        <img src="assets/shot4.jpg" alt="Рассвет в Зоне — SoulBlock Studio" loading="lazy">
+        <div class="shot-cap"><span>Рассвет в Зоне</span><span>04 / 04</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="section-head">
+      <div class="section-kicker">Ключевые механики</div>
+      <h2 class="section-title">Создано для погружения</h2>
+      <p class="section-desc">Собственные моды, авторская карта и тонкая настройка графики и звука без лишней перегруженности.</p>
+    </div>
+    <div class="grid-3">
+      <div class="panel">
+        <div class="panel-top">
+          <div class="panel-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93"/></svg>
+          </div>
+          <span class="panel-num">01</span>
+        </div>
+        <h3>Сезоны и зимнее выживание</h3>
+        <p>Плавная смена времён года по всему миру без фризов (90 дней на сезон, 1.5 реальных часа на день), метели, густой 3D-туман, температура тела, болезни и тёплая экипировка.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-top">
+          <div class="panel-icon">
+            <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          </div>
+          <span class="panel-num">02</span>
+        </div>
+        <h3>Огромная авторская карта</h3>
+        <p>Проработанный мир, автоматически разворачивающийся при создании сохранения: хвойные массивы, реки, вышки, бункеры и точки интереса.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-top">
+          <div class="panel-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg>
+          </div>
+          <span class="panel-num">03</span>
+        </div>
+        <h3>Тактический арсенал и медицина</h3>
+        <p>Огнестрельное оружие TaCZ, выбор класса, детальная система ранений First Aid, противогазы, тактические рюкзаки и кастомный лут.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-top">
+          <div class="panel-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </div>
+          <span class="panel-num">04</span>
+        </div>
+        <h3>Фирменные шейдеры и графика</h3>
+        <p>Доработанный Radiance v10 Reborn с поддержкой NVIDIA, AMD и Intel, косым ветром, 3D-листвой на подзоле и перерисованными иконками SecurityCraft.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-top">
+          <div class="panel-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12l8-8"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <span class="panel-num">05</span>
+        </div>
+        <h3>Опасности и звук Зоны</h3>
+        <p>Выбросы, глобальная радиация, радиоперехваты, патрули и фракции, 3D-акустика SoundPhysics и атмосферные холодные пещеры.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-top">
+          <div class="panel-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>
+          </div>
+          <span class="panel-num">06</span>
+        </div>
+        <h3>Чистый лаунчер без проблем</h3>
+        <p>Автоматически загружает Java 21, сборку и карту, работает на любых дисках (C:, D:, E:, F:) и корректно поддерживает кириллицу в путях Windows.</p>
+      </div>
     </div>
   </section>
 
   <section id="changelog" class="section">
     <div class="section-head">
-      <div class="section-kicker">Актуальный релиз</div>
-      <h2 class="section-title">Что нового в сборке</h2>
-      <p class="section-desc">Версия и список изменений подтягиваются напрямую с GitHub Releases.</p>
+      <div class="section-kicker">Журнал изменений</div>
+      <h2 class="section-title">Актуальное обновление</h2>
+      <p class="section-desc">Информация о версии и список изменений подтягиваются напрямую с GitHub Releases.</p>
     </div>
     <div class="release-box">
       <div class="release-top">
         <div class="release-badge">
           <span class="tag-pill" id="rel-tag">v0.3.6</span>
-          <span class="release-date" id="rel-date">Последнее обновление</span>
+          <span class="release-date" id="rel-date">Актуальный релиз</span>
         </div>
-        <a id="rel-page" class="btn-secondary" style="padding: 9px 16px; font-size: 13px;" href="https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest" target="_blank" rel="noopener">Открыть релиз на GitHub</a>
+        <a id="rel-page" class="btn-ghost" style="padding: 9px 16px; font-size: 13px;" href="https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest" target="_blank" rel="noopener">Открыть на GitHub</a>
       </div>
-      <div id="changelog-body" class="changelog-body">
-        <h3>Лаунчер (v2.2.0)</h3>
-        <ul>
-          <li>Полностью пересобран чистый <code>TheLostSoul.exe</code> — больше не вызывает ложное срабатывание Windows Defender.</li>
-          <li>Полная поддержка любых дисков (<code>C:</code>, <code>D:</code>, <code>E:</code>, <code>F:</code>) и кириллицы в путях.</li>
-          <li>Исправлена ошибка скачивания Java 21 (автозагрузка с резервным зеркалом Microsoft OpenJDK 21).</li>
-        </ul>
-        <h3>Шейдеры, графика и геймплей</h3>
-        <ul>
-          <li>Исправлена ошибка компиляции шейдеров на видеокартах AMD/Intel (<code>composite.fsh: noise2</code>).</li>
-          <li>Добавлен мод <code>tls_winter_survival</code>: плавные 90-дневные сезоны, зимние метели, 3D-туман, температура тела, болезни и 10 новых предметов.</li>
-          <li>Обновлён ресурспак: 3D-листва на подзоле, реалистичные осадки и перерисованные иконки SecurityCraft.</li>
-        </ul>
-        <h3>Карта</h3>
-        <ul>
-          <li>Загружена актуальная версия карты (<code>TheLostSoul_World_part1..3.zip</code>) и удалён лишний стартовый сундук на спавне.</li>
-        </ul>
+      <div id="changelog-body" class="changelog-grid">
+        <div class="changelog-group">
+          <h3>Лаунчер (v2.2.0)</h3>
+          <ul>
+            <li>Полностью пересобран чистый <code>TheLostSoul.exe</code> — без ложных срабатываний Windows Defender.</li>
+            <li>Поддержка любых дисков и кириллицы в путях Windows.</li>
+            <li>Автозагрузка Java 21 с резервным зеркалом Microsoft OpenJDK 21.</li>
+          </ul>
+        </div>
+        <div class="changelog-group">
+          <h3>Сезоны, шейдеры и карта</h3>
+          <ul>
+            <li>Исправлена компиляция шейдеров на AMD и Intel (<code>composite.fsh: noise2</code>).</li>
+            <li>Добавлен мод <code>tls_winter_survival</code>: плавные 90-дневные сезоны, метели, температура и 10 предметов.</li>
+            <li>Обновлена карта (<code>World_part1..3</code>) и удалён лишний стартовый сундук на спавне.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="install" class="section">
     <div class="section-head">
-      <div class="section-kicker">Быстрый старт</div>
-      <h2 class="section-title">Как установить и играть</h2>
+      <div class="section-kicker">Запуск за 3 шага</div>
+      <h2 class="section-title">Установка и требования</h2>
     </div>
     <div class="two-col">
-      <div class="card">
-        <h3>Пошаговая установка</h3>
+      <div class="panel">
+        <h3>Как установить сборку</h3>
         <div class="step-list">
           <div class="step">
-            <div class="step-num">1</div>
+            <div class="step-num">01</div>
             <div>
               <h4>Скачайте TheLostSoul.exe</h4>
-              <p>Нажмите кнопку «Скачать лаунчер» выше — файл весит меньше 50 КБ и не требует установки.</p>
+              <p>Нажмите кнопку «Скачать» вверху страницы. Лаунчер весит меньше 50 КБ и не требует установки.</p>
             </div>
           </div>
           <div class="step">
-            <div class="step-num">2</div>
+            <div class="step-num">02</div>
             <div>
               <h4>Установите сборку и карту</h4>
-              <p>Запустите лаунчер, выберите любую удобную папку на любом диске и нажмите «Установить / Обновить». Java 21, моды и карта загрузятся автоматически.</p>
+              <p>Выберите любую папку на любом диске и нажмите «Установить / Обновить» — Java 21, моды, шейдеры и карта загрузятся сами.</p>
             </div>
           </div>
           <div class="step">
-            <div class="step-num">3</div>
+            <div class="step-num">03</div>
             <div>
-              <h4>Выделите память и играйте</h4>
-              <p>Укажите свой ник, выделите 6–8 ГБ ОЗУ в настройках лаунчера и нажмите «Играть».</p>
+              <h4>Настройте ОЗУ и запускайте</h4>
+              <p>Введите ник, выделите 6–8 ГБ оперативной памяти в настройках лаунчера и нажмите «Играть».</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="panel">
         <h3>Системные требования</h3>
         <div class="req-table">
-          <div class="req-row"><span>Система</span><span>Windows 10 / 11 (64-bit)</span></div>
-          <div class="req-row"><span>Оперативная память</span><span>от 8 ГБ (рекомендуется 12–16 ГБ)</span></div>
-          <div class="req-row"><span>Выделение в лаунчере</span><span>6–8 ГБ ОЗУ</span></div>
-          <div class="req-row"><span>Место на диске</span><span>~12 ГБ свободно (любой диск)</span></div>
-          <div class="req-row"><span>Видеокарта</span><span>NVIDIA / AMD / Intel с OpenGL 4.5</span></div>
-          <div class="req-row"><span>Java</span><span>Java 21 (скачивается сама)</span></div>
+          <div class="req-row"><span>ОС</span><span>Windows 10 / 11 (64-bit)</span></div>
+          <div class="req-row"><span>ОЗУ системы</span><span>8 ГБ мин. / 12–16 ГБ рек.</span></div>
+          <div class="req-row"><span>Выделение в лаунчере</span><span>6–8 ГБ</span></div>
+          <div class="req-row"><span>Свободное место</span><span>~12 ГБ (любой диск)</span></div>
+          <div class="req-row"><span>Видеокарта</span><span>NVIDIA / AMD / Intel</span></div>
+          <div class="req-row"><span>Java</span><span>Java 21 (автоустановка)</span></div>
         </div>
       </div>
     </div>
@@ -659,32 +948,32 @@
   <section id="community" class="section">
     <div class="section-head">
       <div class="section-kicker">SoulBlock Studio</div>
-      <h2 class="section-title">Наши соцсети и сообщество</h2>
-      <p class="section-desc">Следите за разработкой The Lost Soul, делитесь скриншотами, предлагайте идеи и находите напарников для игры.</p>
+      <h2 class="section-title">Сообщество и соцсети</h2>
+      <p class="section-desc">Новости разработки, девлоги, короткие ролики и живое общение игроков The Lost Soul.</p>
     </div>
     <div class="social-grid">
       <a class="social-card" href="https://t.me/The_Lost_Sou1" target="_blank" rel="noopener">
-        <div class="social-icon social-tg">
+        <div class="social-icon c-tg">
           <svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
         </div>
         <div class="social-meta">
           <strong>ТГК сборки</strong>
-          <span>@The_Lost_Sou1</span>
+          <span>t.me/The_Lost_Sou1</span>
         </div>
       </a>
 
       <a class="social-card" href="https://t.me/SoulBlockStudio" target="_blank" rel="noopener">
-        <div class="social-icon social-tg">
+        <div class="social-icon c-tg">
           <svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
         </div>
         <div class="social-meta">
           <strong>ТГК студии</strong>
-          <span>@SoulBlockStudio</span>
+          <span>t.me/SoulBlockStudio</span>
         </div>
       </a>
 
       <a class="social-card" href="https://youtube.com/@soulblockstudio" target="_blank" rel="noopener">
-        <div class="social-icon social-yt">
+        <div class="social-icon c-yt">
           <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
         </div>
         <div class="social-meta">
@@ -694,7 +983,7 @@
       </a>
 
       <a class="social-card" href="https://www.tiktok.com/@soulblockstudio" target="_blank" rel="noopener">
-        <div class="social-icon social-tt">
+        <div class="social-icon c-tt">
           <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/></svg>
         </div>
         <div class="social-meta">
@@ -704,30 +993,30 @@
       </a>
 
       <a class="social-card" href="https://discord.gg/2VVnWUjtnh" target="_blank" rel="noopener">
-        <div class="social-icon social-dc">
+        <div class="social-icon c-dc">
           <svg viewBox="0 0 24 24"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
         </div>
         <div class="social-meta">
           <strong>Discord студии</strong>
-          <span>Присоединиться</span>
+          <span>discord.gg/2VVnWUjtnh</span>
         </div>
       </a>
 
       <a class="social-card" href="https://github.com/HAsh1c/the-lost-soul-modpack" target="_blank" rel="noopener">
-        <div class="social-icon social-gh">
+        <div class="social-icon c-gh">
           <svg viewBox="0 0 24 24"><path d="M12 .5A12 12 0 0 0 8.2 23.9c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
         </div>
         <div class="social-meta">
           <strong>GitHub Релизы</strong>
-          <span>Все версии и файлы</span>
+          <span>Архив версий и файлов</span>
         </div>
       </a>
     </div>
   </section>
 
   <footer>
-    <p><span class="studio-name">The Lost Soul</span> • Разработано <span class="studio-name">SoulBlock Studio</span></p>
-    <p style="margin-top: 6px;">Неофициальный проект для Minecraft 1.21.1 NeoForge. Не связан с Mojang AB.</p>
+    <div class="footer-brand">THE LOST SOUL • SOULBLOCK STUDIO</div>
+    <p>Неофициальный проект для Minecraft 1.21.1 NeoForge. Не связан с Mojang AB.</p>
   </footer>
 
   <div id="lightbox" class="lightbox" aria-hidden="true">
@@ -735,6 +1024,53 @@
   </div>
 
   <script>
+    // Subtle drifting ash / snow / mist particles in Hero
+    (function () {
+      const canvas = document.getElementById('mist-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const particles = [];
+      const COUNT = 55;
+
+      function resize() {
+        w = canvas.width = canvas.offsetWidth;
+        h = canvas.height = canvas.offsetHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < COUNT; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.7 + Math.random() * 1.9,
+          vx: 0.12 + Math.random() * 0.35,
+          vy: 0.15 + Math.random() * 0.45,
+          a: 0.10 + Math.random() * 0.32,
+          warm: Math.random() < 0.22
+        });
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x > w + 10) p.x = -10;
+          if (p.y > h + 10) p.y = -10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.warm
+            ? `rgba(230, 176, 115, ${p.a})`
+            : `rgba(210, 224, 238, ${p.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
     // Lightbox
     const lb = document.getElementById('lightbox');
     const lbImg = document.getElementById('lightbox-img');
@@ -747,7 +1083,7 @@
     lb.addEventListener('click', () => lb.classList.remove('open'));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
 
-    // Safe minimal Markdown -> HTML for GitHub release notes
+    // Render GitHub Release markdown into grouped columns
     function renderReleaseMarkdown(md) {
       const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const inline = s => esc(s)
@@ -755,22 +1091,23 @@
         .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
       const lines = md.split(/\r?\n/);
-      let html = '';
-      let inList = false;
+      const groups = [];
+      let cur = null;
       for (const raw of lines) {
         const line = raw.trim();
-        if (!line) continue;
-        if (line.startsWith('## ')) continue; // skip duplicate title
+        if (!line || line.startsWith('## ')) continue;
         if (line.startsWith('### ')) {
-          if (inList) { html += '</ul>'; inList = false; }
-          html += '<h3>' + inline(line.slice(4)) + '</h3>';
+          cur = { title: line.slice(4), items: [] };
+          groups.push(cur);
         } else if (line.startsWith('- ') || line.startsWith('* ')) {
-          if (!inList) { html += '<ul>'; inList = true; }
-          html += '<li>' + inline(line.slice(2)) + '</li>';
+          if (!cur) { cur = { title: 'Изменения', items: [] }; groups.push(cur); }
+          cur.items.push(line.slice(2));
         }
       }
-      if (inList) html += '</ul>';
-      return html;
+      if (!groups.length) return '';
+      return groups.map(g =>
+        `<div class="changelog-group"><h3>${inline(g.title)}</h3><ul>${g.items.map(i => `<li>${inline(i)}</li>`).join('')}</ul></div>`
+      ).join('');
     }
 
     // Auto-fetch latest GitHub Release
