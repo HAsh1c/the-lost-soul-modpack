@@ -748,7 +748,7 @@
         </div>
         <div class="tele-item">
           <span class="tele-label">Лаунчер</span>
-          <span class="tele-val" id="hero-size">318 КБ</span>
+          <span class="tele-val" id="hero-size">330 КБ</span>
         </div>
         <div class="tele-item">
           <span class="tele-label">Платформа</span>
@@ -879,19 +879,19 @@
       </div>
       <div id="changelog-body" class="changelog-grid">
         <div class="changelog-group">
-          <h3>Лаунчер (v2.4)</h3>
+          <h3>Лаунчер (v3.0)</h3>
           <ul>
-            <li>Фирменный тёмный дизайн с иконкой, проверкой ключа, настройками аккаунта Ely.by и автоопределением ОЗУ ПК.</li>
-            <li>Чистый <code>TheLostSoul.exe</code> — без ложных срабатываний Windows Defender, поддержка любых дисков и кириллицы.</li>
-            <li>Автозагрузка Java 21 с резервным зеркалом Microsoft OpenJDK 21.</li>
+            <li>Обновлённый фирменный интерфейс с фоном Зоны, иконкой, проверкой ключа, поддержкой Ely.by и автоопределением ОЗУ ПК.</li>
+            <li>Чистый <code>TheLostSoul.exe</code> (~330 КБ) — без ложных срабатываний Windows Defender, поддержка любых дисков и кириллицы.</li>
+            <li>Автозагрузка Java 21 с резервным зеркалом Microsoft OpenJDK 21 и обходом лимитов GitHub API.</li>
           </ul>
         </div>
         <div class="changelog-group">
-          <h3>Сезоны, шейдеры и карта</h3>
+          <h3>Геймплей, кооператив и графика</h3>
           <ul>
-            <li>Исправлена компиляция шейдеров на AMD и Intel (<code>composite.fsh: noise2</code>).</li>
-            <li>Добавлен мод <code>tls_winter_survival</code>: плавные 90-дневные сезоны, метели, температура и 10 предметов.</li>
-            <li>Обновлена карта (<code>World_part1..3</code>) и удалён лишний стартовый сундук на спавне.</li>
+            <li>Добавлен мод <code>e4mc</code> — встроенный кооператив с друзьями напрямую через «Открыть для сети» без Hamachi и Radmin.</li>
+            <li>Крупное обновление <code>tls_winter_survival</code>: полноценный зиплайн с анимацией, подвесные верёвки, обновлённый ледоруб, сезоны и температура.</li>
+            <li>Обновлены 3D-модели и текстуры растительности (подсолнух, сирень, пион, розовый куст, трава) и шейдеры <code>Radiance v10 Reborn Fixed</code>.</li>
           </ul>
         </div>
       </div>
@@ -911,7 +911,7 @@
             <div class="step-num">01</div>
             <div>
               <h4>Скачайте TheLostSoul.exe</h4>
-              <p>Нажмите кнопку «Скачать» вверху страницы. Лаунчер весит ~318 КБ и не требует установки.</p>
+              <p>Нажмите кнопку «Скачать» вверху страницы. Лаунчер весит ~330 КБ и не требует установки.</p>
             </div>
           </div>
           <div class="step">
@@ -1121,8 +1121,10 @@
         document.getElementById('hero-version').textContent = tag;
         document.getElementById('rel-tag').textContent = tag;
         if (rel.html_url) document.getElementById('rel-page').href = rel.html_url;
-        if (rel.published_at) {
-          const d = new Date(rel.published_at);
+        const assetDates = (rel.assets || []).map(a => a.updated_at).filter(Boolean).map(s => new Date(s).getTime()).filter(t => !isNaN(t));
+        const latestTs = assetDates.length ? Math.max(...assetDates) : (rel.published_at ? new Date(rel.published_at).getTime() : 0);
+        if (latestTs) {
+          const d = new Date(latestTs);
           document.getElementById('rel-date').textContent = 'Обновлено ' + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
         }
         const exe = (rel.assets || []).find(a => a.name === 'TheLostSoul.exe');
