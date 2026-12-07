@@ -1712,26 +1712,50 @@ namespace TheLostSoulLauncher
                     ReleaseInfo rel = ModpackEngine.FetchLatestRelease();
                     Log("Найден релиз: " + rel.Tag + " (файлов: " + rel.Assets.Count + ")");
 
+                    ReleaseAsset core = null;
                     ReleaseAsset modpack = null;
                     var worldParts = new List<ReleaseAsset>();
                     foreach (var a in rel.Assets)
                     {
-                        if (a.Name.Equals("TheLostSoul_Modpack.zip", StringComparison.OrdinalIgnoreCase)) modpack = a;
+                        if (a.Name.Equals("TheLostSoul_Core.zip", StringComparison.OrdinalIgnoreCase)) core = a;
+                        else if (a.Name.Equals("TheLostSoul_Modpack.zip", StringComparison.OrdinalIgnoreCase)) modpack = a;
                         else if (a.Name.StartsWith("TheLostSoul_World_part", StringComparison.OrdinalIgnoreCase) && a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) worldParts.Add(a);
                     }
                     worldParts.Sort((x, y) => string.Compare(x.Name, y.Name, StringComparison.OrdinalIgnoreCase));
                     if (modpack == null) throw new Exception("В релизе не найден TheLostSoul_Modpack.zip");
 
+                    var localVer = ReadLocalVersionFile(dir);
+                    string localCoreSig = localVer.ContainsKey("core_sig") ? localVer["core_sig"] : "";
+                    string remoteCoreSig = core != null ? (core.UpdatedAt + "|" + core.Size) : "";
+                    bool needCore = core != null && (!ModpackEngine.IsCoreInstalled(dir) || (!string.IsNullOrEmpty(remoteCoreSig) && !remoteCoreSig.StartsWith("direct|") && localCoreSig != remoteCoreSig));
+
+                    if (needCore)
+                    {
+                        Log("Скачивание ядра Minecraft 1.21.1 + NeoForge (TheLostSoul_Core.zip)...");
+                        string coreZip = Path.Combine(dlDir, core.Name);
+                        ModpackEngine.DownloadFileWithProgress(core.DownloadUrl, coreZip, (rec, tot) =>
+                        {
+                            int pct = tot > 0 ? (int)(rec * 25 / tot) : 5;
+                            SetStatus(string.Format("Скачивание ядра игры: {0} / {1} МБ", rec / 1048576, tot / 1048576), pct);
+                        }, ct);
+                        ModpackEngine.ExtractZipSmart(coreZip, dir, (cur, tot) =>
+                        {
+                            int pct = 25 + (tot > 0 ? (int)(cur * 10 / tot) : 0);
+                            SetStatus(string.Format("Распаковка ядра игры: {0} / {1} файлов", cur, tot), pct);
+                        }, ct);
+                        try { File.Delete(coreZip); } catch { }
+                    }
+
                     string mpZip = Path.Combine(dlDir, modpack.Name);
                     ModpackEngine.DownloadFileWithProgress(modpack.DownloadUrl, mpZip, (rec, tot) =>
                     {
-                        int pct = tot > 0 ? (int)(rec * 60 / tot) : 10;
+                        int pct = 35 + (tot > 0 ? (int)(rec * 30 / tot) : 5);
                         SetStatus(string.Format("Скачивание сборки: {0} / {1} МБ", rec / 1048576, tot / 1048576), pct);
                     }, ct);
 
                     ModpackEngine.ExtractZipSmart(mpZip, dir, (cur, tot) =>
                     {
-                        int pct = 60 + (tot > 0 ? (int)(cur * 25 / tot) : 0);
+                        int pct = 65 + (tot > 0 ? (int)(cur * 15 / tot) : 0);
                         SetStatus(string.Format("Распаковка сборки: {0} / {1} файлов", cur, tot), pct);
                     }, ct);
                     try { File.Delete(mpZip); } catch { }
@@ -1739,7 +1763,14 @@ namespace TheLostSoulLauncher
                     ModpackEngine.EnsureJava21(dir, Log, SetStatus, ct);
 
                     var worldSigs = new List<string>();
-                    if (dlWorld && worldParts.Count > 0)
+                    foreach (var wp in worldParts) worldSigs.Add(wp.Name + ":" + wp.UpdatedAt + "|" + wp.Size);
+                    string remoteWorldSig = string.Join(";", worldSigs);
+                    string localWorldSig = localVer.ContainsKey("world_sig") ? localVer["world_sig"] : "";
+                    bool worldAlreadyOk = Directory.Exists(Path.Combine(dir, "template"))
+                        && !string.IsNullOrEmpty(localWorldSig)
+                        && (localWorldSig == remoteWorldSig || remoteWorldSig.Contains(":direct|"));
+
+                    if (dlWorld && worldParts.Count > 0 && !worldAlreadyOk)
                     {
                         string templateDir = Path.Combine(dir, "template");
                         Directory.CreateDirectory(templateDir);
@@ -1749,20 +1780,22 @@ namespace TheLostSoulLauncher
                             string wpZip = Path.Combine(dlDir, wp.Name);
                             ModpackEngine.DownloadFileWithProgress(wp.DownloadUrl, wpZip, (rec, tot) =>
                             {
-                                int pct = 85 + (int)((i * 100 + (tot > 0 ? rec * 100 / tot : 0)) * 10 / (worldParts.Count * 100));
-                                SetStatus(string.Format("Скачивание карты ({0}/{1}): {2} МБ", i + 1, worldParts.Count, rec / 1048576), Math.Min(95, pct));
+                                int pct = 82 + (int)((i * 100 + (tot > 0 ? rec * 100 / tot : 0)) * 15 / (worldParts.Count * 100));
+                                SetStatus(string.Format("Скачивание карты ({0}/{1}): {2} МБ", i + 1, worldParts.Count, rec / 1048576), Math.Min(97, pct));
                             }, ct);
-                            ModpackEngine.ExtractZipSmart(wpZip, templateDir, null, ct);
+                            // If archive already contains top-level "template/", extract to game dir so we don't create template/template/
+                            string extractTarget = ModpackEngine.ZipStartsWithFolder(wpZip, "template") ? dir : templateDir;
+                            ModpackEngine.ExtractZipSmart(wpZip, extractTarget, null, ct);
                             try { File.Delete(wpZip); } catch { }
-                            worldSigs.Add(wp.Name + ":" + wp.UpdatedAt + "|" + wp.Size);
                         }
                     }
 
                     File.WriteAllText(Path.Combine(dir, "tls_installed.txt"), "installed=" + DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"), new UTF8Encoding(false));
                     var verSb = new StringBuilder();
                     verSb.AppendLine("modpack_sig=" + modpack.UpdatedAt + "|" + modpack.Size);
+                    if (core != null) verSb.AppendLine("core_sig=" + core.UpdatedAt + "|" + core.Size);
                     verSb.AppendLine("release_tag=" + rel.Tag);
-                    if (worldSigs.Count > 0) verSb.AppendLine("world_sig=" + string.Join(";", worldSigs));
+                    if (worldSigs.Count > 0 && dlWorld) verSb.AppendLine("world_sig=" + remoteWorldSig);
                     File.WriteAllText(Path.Combine(dir, "tls_versions.txt"), verSb.ToString(), new UTF8Encoding(false));
 
                     SetStatus("Установка завершена!", 100);

@@ -396,6 +396,14 @@ namespace TheLostSoulLauncher
             throw new Exception("Не удалось скачать Java 21 ни с одного зеркала: " + (lastErr != null ? lastErr.Message : "неизвестная ошибка"));
         }
 
+        public static bool IsCoreInstalled(string gameDir)
+        {
+            return FindNeoForgeJson(gameDir) != null
+                && FindVanillaJson(gameDir, "1.21.1") != null
+                && Directory.Exists(Path.Combine(gameDir, "libraries"))
+                && Directory.Exists(Path.Combine(gameDir, "assets"));
+        }
+
         public static bool IsModpackInstalled(string gameDir, out string reason)
         {
             if (string.IsNullOrWhiteSpace(gameDir) || !Directory.Exists(gameDir))
@@ -468,6 +476,7 @@ namespace TheLostSoulLauncher
                 // Direct github.com/releases/latest/download URLs have NO API rate limit!
                 string baseDl = "https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest/download/";
                 var fallback = new ReleaseInfo { Tag = "latest" };
+                fallback.Assets.Add(new ReleaseAsset { Name = "TheLostSoul_Core.zip", DownloadUrl = baseDl + "TheLostSoul_Core.zip", UpdatedAt = "direct" });
                 fallback.Assets.Add(new ReleaseAsset { Name = "TheLostSoul_Modpack.zip", DownloadUrl = baseDl + "TheLostSoul_Modpack.zip", UpdatedAt = "direct" });
                 fallback.Assets.Add(new ReleaseAsset { Name = "TheLostSoul_World_part1.zip", DownloadUrl = baseDl + "TheLostSoul_World_part1.zip", UpdatedAt = "direct" });
                 fallback.Assets.Add(new ReleaseAsset { Name = "TheLostSoul_World_part2.zip", DownloadUrl = baseDl + "TheLostSoul_World_part2.zip", UpdatedAt = "direct" });
@@ -570,6 +579,25 @@ namespace TheLostSoulLauncher
                 }
             }
             return hasKnownChild ? firstTop.Replace('/', Path.DirectorySeparatorChar) : null;
+        }
+
+        public static bool ZipStartsWithFolder(string zipPath, string folderName)
+        {
+            try
+            {
+                string prefix = folderName.Trim('/') + "/";
+                using (ZipArchive archive = ZipFile.OpenRead(zipPath))
+                {
+                    foreach (var e in archive.Entries)
+                    {
+                        string norm = e.FullName.Replace('\\', '/').TrimStart('/');
+                        if (norm.Length == 0) continue;
+                        return norm.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+                    }
+                }
+            }
+            catch { }
+            return false;
         }
 
         public static string OfflineUuid(string nick)
