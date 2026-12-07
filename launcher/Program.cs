@@ -858,7 +858,10 @@ namespace TheLostSoulLauncher
 
     internal static class AuthService
     {
-        public const string ApiBase = "https://tls-auth.thelostsoul-auth.workers.dev";
+        public const string ProxyHost = "tls-auth-proxy.vercel.app";
+        public const string PrimaryIpBase = "https://64.29.17.131";
+        public const string ApiBase = "https://tls-auth-proxy.vercel.app";
+        public const string FallbackApiBase = "https://tls-auth.thelostsoul-auth.workers.dev";
         private static string _cachedHwid;
         private static readonly byte[] EncGuardSecret = new byte[] { 14, 22, 9, 5, 22, 104, 5, 99, 60, 98, 59, 110, 57, 104, 63, 109, 56, 107, 62, 108, 106, 63, 105, 59, 111, 57, 98, 60, 104, 99, 107, 110, 62, 109, 63, 108, 56, 105, 59, 98, 57, 107, 60, 110, 106, 63, 104, 99, 62, 109, 56, 111, 59, 105, 57, 108, 63, 98, 60, 107, 59, 104, 56, 110, 57, 99, 62 };
 
@@ -909,10 +912,39 @@ namespace TheLostSoulLauncher
 
         private static Dictionary<string, object> PostJson(string url, Dictionary<string, object> payload, out int statusCode)
         {
+            if (url.StartsWith(ApiBase, StringComparison.OrdinalIgnoreCase))
+            {
+                string path = url.Substring(ApiBase.Length);
+                var targets = new[]
+                {
+                    new[] { PrimaryIpBase + path, ProxyHost },
+                    new[] { ApiBase + path, "" },
+                    new[] { FallbackApiBase + path, "" }
+                };
+                Exception lastErr = null;
+                foreach (var t in targets)
+                {
+                    try
+                    {
+                        return PostJsonOnce(t[0], t[1], payload, out statusCode);
+                    }
+                    catch (Exception ex)
+                    {
+                        lastErr = ex;
+                    }
+                }
+                throw lastErr ?? new Exception("Нет связи с сервером авторизации");
+            }
+            return PostJsonOnce(url, "", payload, out statusCode);
+        }
+
+        private static Dictionary<string, object> PostJsonOnce(string url, string hostHeader, Dictionary<string, object> payload, out int statusCode)
+        {
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls12;
             var ser = new JavaScriptSerializer();
             byte[] bodyBytes = Encoding.UTF8.GetBytes(ser.Serialize(payload));
             var req = (HttpWebRequest)WebRequest.Create(url);
+            if (!string.IsNullOrEmpty(hostHeader)) req.Host = hostHeader;
             req.Method = "POST";
             req.ContentType = "application/json; charset=utf-8";
             req.UserAgent = "TheLostSoul-Launcher/2.4";
