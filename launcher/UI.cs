@@ -386,12 +386,14 @@ namespace TheLostSoulLauncher
         private CheckBox _chkWorld;
         private CheckBox _chkClose;
 
-        // Page 2: Account
+        // Page 2: Account & Skins
         private Label _lblAccStatus;
-        private TextBox _txtElyLogin;
-        private TextBox _txtElyPass;
         private TlsButton _btnElyLogin;
         private TextBox _txtOfflineNick;
+        private Label _lblSkinStatus;
+        private TlsButton _btnSkinModel;
+        private Skin3DControl _skin3d;
+        private CancellationTokenSource _elyAuthCts;
 
         // Page 3: License
         private Label _lblLicStatus;
@@ -419,7 +421,11 @@ namespace TheLostSoulLauncher
             _iconImage = UiDraw.LoadEmbeddedImage("TLS.icon.png");
             InitUi();
             RefreshInstallState();
-            Shown += async (s, e) => await VerifyLicenseStartupAsync();
+            Shown += async (s, e) =>
+            {
+                await RefreshSkinPreviewAsync();
+                await VerifyLicenseStartupAsync();
+            };
         }
 
         protected override void Dispose(bool disposing)
@@ -792,54 +798,95 @@ namespace TheLostSoulLauncher
             p.MouseDown += DragWindow;
             p.Paint += (s, e) =>
             {
-                DrawPageHeader(e.Graphics, "АККАУНТ ИГРОКА", "Авторизация через Ely.by (скины и защита профиля) или оффлайн-режим");
-                DrawSectionCard(e.Graphics, new Rectangle(36, 108, 728, 256));
-                DrawSectionCard(e.Graphics, new Rectangle(36, 382, 728, 134));
-                DrawControlFrame(e.Graphics, _txtElyLogin);
-                DrawControlFrame(e.Graphics, _txtElyPass);
+                DrawPageHeader(e.Graphics, "АККАУНТ И СКИН", "Вход через Ely.by, оффлайн-профиль и 3D-просмотр любого скина");
+                DrawSectionCard(e.Graphics, new Rectangle(36, 108, 442, 182));
+                DrawSectionCard(e.Graphics, new Rectangle(36, 304, 442, 102));
+                DrawSectionCard(e.Graphics, new Rectangle(36, 420, 442, 162));
+                DrawSectionCard(e.Graphics, new Rectangle(492, 108, 272, 474));
                 DrawControlFrame(e.Graphics, _txtOfflineNick);
             };
 
+            // Card 1: Ely.by Browser Auth
             _lblAccStatus = new Label
             {
-                Location = new Point(58, 126),
-                Size = new Size(684, 24),
+                Location = new Point(56, 124),
+                Size = new Size(402, 22),
                 ForeColor = Color.FromArgb(132, 224, 162),
-                Font = new Font("Segoe UI", 9.8f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 9.6f, FontStyle.Bold),
                 BackColor = Color.Transparent
             };
             p.Controls.Add(_lblAccStatus);
 
-            p.Controls.Add(MakeFieldLabel("ЛОГИН ИЛИ EMAIL ELY.BY", 58, 162));
-            _txtElyLogin = MakeInput(_cfg.AuthType == "ely" ? _cfg.Nick : "", 58, 188, 684);
-            p.Controls.Add(_txtElyLogin);
+            p.Controls.Add(new Label
+            {
+                Text = "Откроется страница входа / регистрации Ely.by в браузере.\nПосле входа лаунчер автоматически подхватит ваш профиль.",
+                Location = new Point(56, 150),
+                Size = new Size(402, 34),
+                ForeColor = Color.FromArgb(148, 164, 182),
+                Font = new Font("Segoe UI", 8.5f),
+                BackColor = Color.Transparent
+            });
 
-            p.Controls.Add(MakeFieldLabel("ПАРОЛЬ ELY.BY", 58, 232));
-            _txtElyPass = MakeInput("", 58, 258, 684);
-            _txtElyPass.UseSystemPasswordChar = true;
-            p.Controls.Add(_txtElyPass);
-
-            _btnElyLogin = new TlsButton { Text = "Войти через Ely.by", Location = new Point(58, 304), Size = new Size(240, 40), ButtonStyle = TlsButtonStyle.Amber, CornerRadius = 9, Font = new Font("Segoe UI", 9.6f, FontStyle.Bold) };
+            _btnElyLogin = new TlsButton
+            {
+                Text = "Войти / Регистрация через Ely.by",
+                Location = new Point(56, 192),
+                Size = new Size(402, 42),
+                ButtonStyle = TlsButtonStyle.Amber,
+                CornerRadius = 9,
+                Font = new Font("Segoe UI", 9.6f, FontStyle.Bold)
+            };
             _btnElyLogin.Click += OnElyLoginClick;
             p.Controls.Add(_btnElyLogin);
 
-            var btnLogout = new TlsButton { Text = "Выйти из Ely.by", Location = new Point(312, 304), Size = new Size(160, 40), ButtonStyle = TlsButtonStyle.Ghost, CornerRadius = 9, Font = new Font("Segoe UI", 9.2f) };
-            btnLogout.Click += (s, e) =>
+            var btnRegEly = new TlsButton
             {
+                Text = "Регистрация на Ely.by",
+                Location = new Point(56, 244),
+                Size = new Size(216, 32),
+                ButtonStyle = TlsButtonStyle.Ghost,
+                CornerRadius = 8,
+                Font = new Font("Segoe UI", 8.6f)
+            };
+            btnRegEly.Click += (s, e) => OpenUrl("https://account.ely.by/register");
+            p.Controls.Add(btnRegEly);
+
+            var btnLogout = new TlsButton
+            {
+                Text = "Выйти из Ely.by",
+                Location = new Point(284, 244),
+                Size = new Size(174, 32),
+                ButtonStyle = TlsButtonStyle.Ghost,
+                CornerRadius = 8,
+                Font = new Font("Segoe UI", 8.6f)
+            };
+            btnLogout.Click += async (s, e) =>
+            {
+                if (_elyAuthCts != null) { try { _elyAuthCts.Cancel(); } catch { } }
                 _cfg.AuthType = "offline";
                 _cfg.AuthToken = "";
                 _cfg.AuthUuid = "";
                 _cfg.Save();
                 RefreshAccountLabels();
                 Log("Выполнен выход из Ely.by, активен оффлайн-режим.");
+                await RefreshSkinPreviewAsync();
             };
             p.Controls.Add(btnLogout);
 
-            p.Controls.Add(MakeFieldLabel("ОФФЛАЙН-АККАУНТ (БЕЗ ПАРОЛЯ)", 58, 402));
-            _txtOfflineNick = MakeInput(_cfg.Nick, 58, 434, 480);
+            // Card 2: Offline Nick
+            p.Controls.Add(MakeFieldLabel("ОФФЛАЙН-АККАУНТ (БЕЗ ПАРОЛЯ)", 56, 320));
+            _txtOfflineNick = MakeInput(_cfg.Nick, 56, 354, 260);
             p.Controls.Add(_txtOfflineNick);
 
-            var btnSaveNick = new TlsButton { Text = "Сохранить ник", Location = new Point(552, 428), Size = new Size(190, 36), ButtonStyle = TlsButtonStyle.Ghost, CornerRadius = 8, Font = new Font("Segoe UI", 9.2f, FontStyle.Bold) };
+            var btnSaveNick = new TlsButton
+            {
+                Text = "Сохранить ник",
+                Location = new Point(328, 348),
+                Size = new Size(130, 36),
+                ButtonStyle = TlsButtonStyle.Ghost,
+                CornerRadius = 8,
+                Font = new Font("Segoe UI", 8.8f, FontStyle.Bold)
+            };
             btnSaveNick.Click += async (s, e) =>
             {
                 string nick = _txtOfflineNick.Text.Trim();
@@ -853,8 +900,91 @@ namespace TheLostSoulLauncher
                 Log("Сохранён оффлайн-ник: " + nick);
                 if (_licenseValid && !string.IsNullOrWhiteSpace(_cfg.LicenseKey))
                     await Task.Run(() => AuthService.ActivateLicense(_cfg.LicenseKey, _cfg.Nick));
+                await RefreshSkinPreviewAsync();
             };
             p.Controls.Add(btnSaveNick);
+
+            // Card 3: Custom Skins (any PNG + Classic/Slim + Ely.by)
+            p.Controls.Add(MakeFieldLabel("СКИН ПЕРСОНАЖА (ЛЮБОЙ .PNG — 64×64, 64×32, HD)", 56, 436));
+            _lblSkinStatus = new Label
+            {
+                Text = "Загрузка скина...",
+                Location = new Point(56, 458),
+                Size = new Size(402, 20),
+                ForeColor = Color.FromArgb(164, 182, 202),
+                Font = new Font("Segoe UI", 8.6f),
+                BackColor = Color.Transparent
+            };
+            p.Controls.Add(_lblSkinStatus);
+
+            var btnPickSkin = new TlsButton
+            {
+                Text = "Выбрать любой скин (.png)",
+                Location = new Point(56, 486),
+                Size = new Size(402, 40),
+                ButtonStyle = TlsButtonStyle.Amber,
+                CornerRadius = 9,
+                Font = new Font("Segoe UI", 9.4f, FontStyle.Bold)
+            };
+            btnPickSkin.Click += OnPickCustomSkinClick;
+            p.Controls.Add(btnPickSkin);
+
+            _btnSkinModel = new TlsButton
+            {
+                Text = _cfg.SkinSlim ? "Руки: Slim (Alex)" : "Руки: Classic (Steve)",
+                Location = new Point(56, 534),
+                Size = new Size(158, 34),
+                ButtonStyle = TlsButtonStyle.Ghost,
+                CornerRadius = 8,
+                Font = new Font("Segoe UI", 8.4f)
+            };
+            _btnSkinModel.Click += (s, e) =>
+            {
+                _cfg.SkinSlim = !_cfg.SkinSlim;
+                _cfg.Save();
+                _btnSkinModel.Text = _cfg.SkinSlim ? "Руки: Slim (Alex)" : "Руки: Classic (Steve)";
+                if (_skin3d != null) _skin3d.SlimModel = _cfg.SkinSlim;
+            };
+            p.Controls.Add(_btnSkinModel);
+
+            var btnUseElySkin = new TlsButton
+            {
+                Text = "Скин с Ely.by",
+                Location = new Point(222, 534),
+                Size = new Size(116, 34),
+                ButtonStyle = TlsButtonStyle.Ghost,
+                CornerRadius = 8,
+                Font = new Font("Segoe UI", 8.4f)
+            };
+            btnUseElySkin.Click += async (s, e) =>
+            {
+                _cfg.UseCustomSkin = false;
+                _cfg.Save();
+                Log("Включён скин с Ely.by.");
+                await RefreshSkinPreviewAsync();
+            };
+            p.Controls.Add(btnUseElySkin);
+
+            var btnElySkinsSite = new TlsButton
+            {
+                Text = "Скины Ely.by",
+                Location = new Point(346, 534),
+                Size = new Size(112, 34),
+                ButtonStyle = TlsButtonStyle.Ghost,
+                CornerRadius = 8,
+                Font = new Font("Segoe UI", 8.4f)
+            };
+            btnElySkinsSite.Click += (s, e) => OpenUrl("https://ely.by/skins");
+            p.Controls.Add(btnElySkinsSite);
+
+            // Right Card: Interactive 3D Skin Viewer
+            _skin3d = new Skin3DControl
+            {
+                Location = new Point(500, 116),
+                Size = new Size(256, 458),
+                SlimModel = _cfg.SkinSlim
+            };
+            p.Controls.Add(_skin3d);
 
             return p;
         }
@@ -990,7 +1120,7 @@ namespace TheLostSoulLauncher
             {
                 g.DrawString("THE LOST SOUL", fBrand, Brushes.WhiteSmoke, 56, 20);
                 using (var br = new SolidBrush(Color.FromArgb(132, 148, 166)))
-                    g.DrawString("SOULBLOCK STUDIO • v3.0", fSub, br, 57, 39);
+                    g.DrawString("SOULBLOCK STUDIO • v3.1", fSub, br, 57, 39);
             }
 
             // Profile card frame at bottom of sidebar
@@ -1251,14 +1381,23 @@ namespace TheLostSoulLauncher
 
         private async void OnElyLoginClick(object sender, EventArgs e)
         {
-            string login = _txtElyLogin.Text.Trim();
-            string pass = _txtElyPass.Text;
-            _btnElyLogin.Enabled = false;
-            _lblAccStatus.Text = "Авторизация в Ely.by...";
+            if (_elyAuthCts != null)
+            {
+                try { _elyAuthCts.Cancel(); } catch { }
+                _elyAuthCts = null;
+                _btnElyLogin.Text = "Войти / Регистрация через Ely.by";
+                RefreshAccountLabels();
+                return;
+            }
+
+            _elyAuthCts = new CancellationTokenSource();
+            _btnElyLogin.Text = "Ожидание входа в браузере... (Отмена)";
+            _lblAccStatus.Text = "Откройте браузер и войдите в аккаунт Ely.by...";
             _lblAccStatus.ForeColor = Color.FromArgb(236, 176, 104);
 
-            var res = await Task.Run(() => AuthService.LoginElyBy(login, pass));
-            _btnElyLogin.Enabled = true;
+            var res = await AuthService.LoginElyViaBrowserAsync(_elyAuthCts.Token);
+            _elyAuthCts = null;
+            _btnElyLogin.Text = "Войти / Регистрация через Ely.by";
 
             if (res.Ok)
             {
@@ -1268,17 +1407,119 @@ namespace TheLostSoulLauncher
                 _cfg.AuthUuid = res.Uuid;
                 _cfg.Save();
                 _txtOfflineNick.Text = res.Username;
-                _txtElyPass.Text = "";
                 RefreshAccountLabels();
                 Log("Успешный вход через Ely.by: " + res.Username);
                 if (_licenseValid && !string.IsNullOrWhiteSpace(_cfg.LicenseKey))
                     await Task.Run(() => AuthService.ActivateLicense(_cfg.LicenseKey, _cfg.Nick));
+                await RefreshSkinPreviewAsync();
             }
             else
             {
-                _lblAccStatus.Text = "Ошибка: " + res.Error;
+                _lblAccStatus.Text = res.Error;
                 _lblAccStatus.ForeColor = Color.FromArgb(242, 134, 126);
             }
+        }
+
+        private async void OnPickCustomSkinClick(object sender, EventArgs e)
+        {
+            using (var dlg = new OpenFileDialog())
+            {
+                dlg.Title = "Выберите файл скина Minecraft (.png)";
+                dlg.Filter = "Скины Minecraft (*.png)|*.png|Все файлы (*.*)|*.*";
+                if (dlg.ShowDialog() != DialogResult.OK) return;
+
+                try
+                {
+                    using (var testBmp = SkinManager.LoadSkinBitmap(dlg.FileName))
+                    {
+                        if (testBmp == null || testBmp.Width < 32 || testBmp.Height < 32)
+                        {
+                            MessageBox.Show("Некорректное PNG-изображение скина.", "Ошибка скина", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                        Directory.CreateDirectory(_cfg.Dir);
+                        string dest = Path.Combine(_cfg.Dir, "tls_custom_skin.png");
+                        File.Copy(dlg.FileName, dest, true);
+
+                        _cfg.CustomSkinPath = dest;
+                        _cfg.UseCustomSkin = true;
+                        _cfg.SkinSlim = SkinManager.DetectSlimModel(testBmp);
+                        _cfg.Save();
+
+                        if (_btnSkinModel != null)
+                            _btnSkinModel.Text = _cfg.SkinSlim ? "Руки: Slim (Alex)" : "Руки: Classic (Steve)";
+
+                        Log("Установлен кастомный скин (" + testBmp.Width + "x" + testBmp.Height + ", " + (_cfg.SkinSlim ? "Slim" : "Classic") + "): " + Path.GetFileName(dlg.FileName));
+                    }
+                    await RefreshSkinPreviewAsync();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Не удалось загрузить скин: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private async Task RefreshSkinPreviewAsync()
+        {
+            if (_skin3d == null) return;
+            try
+            {
+                if (_cfg.UseCustomSkin && !string.IsNullOrWhiteSpace(_cfg.CustomSkinPath) && File.Exists(_cfg.CustomSkinPath))
+                {
+                    var bmp = SkinManager.LoadSkinBitmap(_cfg.CustomSkinPath);
+                    _skin3d.SetSkin(bmp, _cfg.SkinSlim);
+                    if (_lblSkinStatus != null)
+                    {
+                        _lblSkinStatus.Text = "● Активен свой скин (" + (bmp != null ? (bmp.Width + "×" + bmp.Height) : "PNG") + ")";
+                        _lblSkinStatus.ForeColor = Color.FromArgb(132, 224, 162);
+                    }
+                    return;
+                }
+
+                if (_cfg.AuthType == "ely" && !string.IsNullOrWhiteSpace(_cfg.Nick))
+                {
+                    if (_lblSkinStatus != null)
+                    {
+                        _lblSkinStatus.Text = "Загрузка скина с Ely.by (" + _cfg.Nick + ")...";
+                        _lblSkinStatus.ForeColor = Color.FromArgb(236, 176, 104);
+                    }
+                    string elyPath = await Task.Run(() => SkinManager.TryDownloadElySkin(_cfg.Nick, _cfg.Dir));
+                    if (!string.IsNullOrEmpty(elyPath) && File.Exists(elyPath))
+                    {
+                        var bmp = SkinManager.LoadSkinBitmap(elyPath);
+                        bool slim = SkinManager.DetectSlimModel(bmp);
+                        _cfg.SkinSlim = slim;
+                        if (_btnSkinModel != null)
+                            _btnSkinModel.Text = slim ? "Руки: Slim (Alex)" : "Руки: Classic (Steve)";
+                        _skin3d.SetSkin(bmp, slim);
+                        if (_lblSkinStatus != null)
+                        {
+                            _lblSkinStatus.Text = "● Скин Ely.by: " + _cfg.Nick;
+                            _lblSkinStatus.ForeColor = Color.FromArgb(132, 224, 162);
+                        }
+                        return;
+                    }
+                }
+
+                // Fallback: existing tls_custom_skin.png if present, else default Steve
+                string fallbackPng = Path.Combine(_cfg.Dir ?? "", "tls_custom_skin.png");
+                if (File.Exists(fallbackPng) && _cfg.UseCustomSkin)
+                {
+                    var bmp = SkinManager.LoadSkinBitmap(fallbackPng);
+                    _skin3d.SetSkin(bmp, _cfg.SkinSlim);
+                }
+                else
+                {
+                    _skin3d.SetSkin(null, _cfg.SkinSlim);
+                    if (_lblSkinStatus != null)
+                    {
+                        _lblSkinStatus.Text = "Стандартный скин (можно загрузить любой .png)";
+                        _lblSkinStatus.ForeColor = Color.FromArgb(164, 182, 202);
+                    }
+                }
+            }
+            catch { }
         }
 
         private void OnOpenDirClick(object sender, EventArgs e)

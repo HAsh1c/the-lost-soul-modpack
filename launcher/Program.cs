@@ -152,6 +152,9 @@ namespace TheLostSoulLauncher
         public string AuthToken = "";
         public string AuthUuid = "";
         public string LicenseKey = "";
+        public string CustomSkinPath = "";
+        public bool SkinSlim = false;
+        public bool UseCustomSkin = false;
         public bool CloseOnLaunch = false;
         public bool DownloadWorld = true;
         public string ModpackUrl = "https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest/download/TheLostSoul_Modpack.zip";
@@ -221,6 +224,9 @@ namespace TheLostSoulLauncher
                         case "auth_token": AuthToken = v; break;
                         case "auth_uuid": AuthUuid = v; break;
                         case "license_key": LicenseKey = v; break;
+                        case "custom_skin": CustomSkinPath = v; break;
+                        case "skin_slim": SkinSlim = v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                        case "use_custom_skin": UseCustomSkin = v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
                         case "url": if (!string.IsNullOrEmpty(v)) ModpackUrl = v; break;
                         case "close": CloseOnLaunch = v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
                         case "download_world": DownloadWorld = v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
@@ -241,6 +247,9 @@ namespace TheLostSoulLauncher
             sb.AppendLine("auth_token=" + AuthToken);
             sb.AppendLine("auth_uuid=" + AuthUuid);
             sb.AppendLine("license_key=" + LicenseKey);
+            sb.AppendLine("custom_skin=" + CustomSkinPath);
+            sb.AppendLine("skin_slim=" + (SkinSlim ? "true" : "false"));
+            sb.AppendLine("use_custom_skin=" + (UseCustomSkin ? "true" : "false"));
             sb.AppendLine("close=" + (CloseOnLaunch ? "true" : "false"));
             sb.AppendLine("download_world=" + (DownloadWorld ? "true" : "false"));
 
@@ -788,9 +797,19 @@ namespace TheLostSoulLauncher
             if (!string.IsNullOrWhiteSpace(cfg.LicenseKey))
                 jvmArgs.Add("-Dtls.ticket=" + AuthService.CreateLaunchTicket(cfg.LicenseKey));
 
-            // Ely.by authlib-injector support (always from safe ASCII path!)
+            // Apply or disable custom skin resourcepack before launch
+            try
+            {
+                bool customActive = cfg.UseCustomSkin && !string.IsNullOrWhiteSpace(cfg.CustomSkinPath) && File.Exists(cfg.CustomSkinPath);
+                SkinManager.ApplyCustomSkinResourcePack(gameDir, cfg.CustomSkinPath, customActive);
+                if (customActive)
+                    log("Применён кастомный скин: " + Path.GetFileName(cfg.CustomSkinPath));
+            }
+            catch (Exception ex) { log("Предупреждение скина: " + ex.Message); }
+
+            // Ely.by authlib-injector support (always from safe ASCII path! Skipped if user explicitly overrides with local custom PNG skin)
             string authlibSrc = Path.Combine(gameDir, "authlib-injector.jar");
-            if (cfg.AuthType == "ely" && File.Exists(authlibSrc))
+            if (cfg.AuthType == "ely" && !cfg.UseCustomSkin && File.Exists(authlibSrc))
             {
                 string safeAuthlib = authlibSrc;
                 if (!NativeMethods.IsPureAscii(authlibSrc))
@@ -1059,6 +1078,39 @@ namespace TheLostSoulLauncher
         {
             if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(password))
                 return new ElyLoginResult { Ok = false, Error = "Введите логин (ник или email) и пароль" };
+
+            // 1) Try direct Ely.by Yggdrasil authserver (works directly in Russia!)
+            try
+            {
+                int directCode;
+                var directPayload = new Dictionary<string, object>
+                {
+                    { "username", login.Trim() },
+                    { "password", password },
+                    { "clientToken", "the-lost-soul-launcher" },
+                    { "requestUser", true }
+                };
+                var d0 = PostJsonOnce("https://authserver.ely.by/auth/authenticate", "", directPayload, out directCode);
+                string tok0 = GetStr(d0, "accessToken");
+                if (!string.IsNullOrEmpty(tok0))
+                {
+                    string u0 = login.Trim();
+                    string id0 = "";
+                    if (d0.ContainsKey("selectedProfile") && d0["selectedProfile"] is Dictionary<string, object>)
+                    {
+                        var prof = (Dictionary<string, object>)d0["selectedProfile"];
+                        if (!string.IsNullOrEmpty(GetStr(prof, "name"))) u0 = GetStr(prof, "name");
+                        id0 = GetStr(prof, "id");
+                    }
+                    return new ElyLoginResult { Ok = true, Username = u0, AccessToken = tok0, Uuid = id0.Replace("-", "") };
+                }
+                string directErr = GetStr(d0, "errorMessage", "error");
+                if (!string.IsNullOrEmpty(directErr) && directCode >= 400 && directCode < 500)
+                    return new ElyLoginResult { Ok = false, Error = directErr };
+            }
+            catch { }
+
+            // 2) Fallback via TLS auth proxy
             try
             {
                 int code;
@@ -1108,6 +1160,143 @@ namespace TheLostSoulLauncher
             {
                 return new ElyLoginResult { Ok = false, Error = ex.Message };
             }
+        }
+
+        private static int FindFreeLocalPort()
+        {
+            var l = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+            l.Start();
+            int port = ((IPEndPoint)l.LocalEndpoint).Port;
+            l.Stop();
+            return port;
+        }
+
+        public static Task<ElyLoginResult> LoginElyViaBrowserAsync(CancellationToken ct)
+        {
+            return Task.Run(() =>
+            {
+                int port = FindFreeLocalPort();
+                string prefix = "http://127.0.0.1:" + port + "/";
+                using (var listener = new HttpListener())
+                {
+                    listener.Prefixes.Add(prefix);
+                    listener.Start();
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo { FileName = prefix + "auth", UseShellExecute = true });
+                    }
+                    catch { }
+
+                    using (ct.Register(() => { try { listener.Stop(); } catch { } }))
+                    {
+                        var ser = new JavaScriptSerializer();
+                        while (listener.IsListening && !ct.IsCancellationRequested)
+                        {
+                            HttpListenerContext ctx;
+                            try { ctx = listener.GetContext(); }
+                            catch { break; }
+
+                            try
+                            {
+                                string p = ctx.Request.Url.AbsolutePath.ToLowerInvariant();
+                                if (p == "/auth" || p == "/")
+                                {
+                                    byte[] html = Encoding.UTF8.GetBytes(BuildElyBrowserAuthHtml());
+                                    ctx.Response.ContentType = "text/html; charset=utf-8";
+                                    ctx.Response.ContentLength64 = html.Length;
+                                    ctx.Response.OutputStream.Write(html, 0, html.Length);
+                                    ctx.Response.Close();
+                                }
+                                else if (p == "/do-login" && ctx.Request.HttpMethod == "POST")
+                                {
+                                    string body;
+                                    using (var sr = new StreamReader(ctx.Request.InputStream, Encoding.UTF8))
+                                        body = sr.ReadToEnd();
+                                    var reqObj = ser.Deserialize<Dictionary<string, object>>(body) ?? new Dictionary<string, object>();
+                                    string login = GetStr(reqObj, "login", "username");
+                                    string pass = GetStr(reqObj, "password");
+
+                                    var res = LoginElyBy(login, pass);
+                                    string jsonResp = ser.Serialize(new Dictionary<string, object>
+                                    {
+                                        { "ok", res.Ok },
+                                        { "username", res.Username ?? "" },
+                                        { "error", res.Error ?? "" }
+                                    });
+                                    byte[] respBytes = Encoding.UTF8.GetBytes(jsonResp);
+                                    ctx.Response.ContentType = "application/json; charset=utf-8";
+                                    ctx.Response.ContentLength64 = respBytes.Length;
+                                    ctx.Response.OutputStream.Write(respBytes, 0, respBytes.Length);
+                                    ctx.Response.Close();
+
+                                    if (res.Ok) return res;
+                                }
+                                else
+                                {
+                                    ctx.Response.StatusCode = 404;
+                                    ctx.Response.Close();
+                                }
+                            }
+                            catch
+                            {
+                                try { ctx.Response.Close(); } catch { }
+                            }
+                        }
+                    }
+                }
+                return new ElyLoginResult { Ok = false, Error = "Авторизация отменена" };
+            }, ct);
+        }
+
+        private static string BuildElyBrowserAuthHtml()
+        {
+            return @"<!DOCTYPE html><html lang=""ru""><head><meta charset=""utf-8""><title>Вход через Ely.by — The Lost Soul</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 20% 20%,#1b2434,#090c12 70%);color:#e6edf5}
+.card{width:420px;background:#101520;border:1px solid rgba(188,206,226,.16);border-radius:16px;padding:30px 28px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.badge{display:inline-block;font-size:11px;letter-spacing:.12em;color:#e6a354;background:rgba(230,163,84,.12);border:1px solid rgba(230,163,84,.28);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+h1{margin:0 0 6px;font-size:22px}
+.sub{margin:0 0 22px;color:#8fa0b5;font-size:13.5px;line-height:1.45}
+label{display:block;font-size:11.5px;letter-spacing:.06em;color:#9eb0c4;margin:14px 0 6px}
+input{width:100%;padding:11px 13px;border-radius:9px;border:1px solid rgba(188,206,226,.2);background:#161e2c;color:#fff;font-size:14px;outline:none}
+input:focus{border-color:#e6a354}
+.btn{width:100%;margin-top:18px;padding:12px;border:none;border-radius:10px;font-size:14.5px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#e6a354,#c97f32);color:#11151d}
+.btn:disabled{opacity:.6;cursor:wait}
+.links{display:flex;gap:10px;margin-top:14px}
+.ghost{flex:1;text-align:center;text-decoration:none;padding:10px;border-radius:9px;border:1px solid rgba(188,206,226,.2);color:#d0dce8;font-size:13px;background:#151c29}
+.ghost:hover{border-color:#e6a354;color:#fff}
+.err{margin-top:14px;padding:10px 12px;border-radius:8px;background:rgba(232,96,96,.14);border:1px solid rgba(232,96,96,.35);color:#ff9e9e;font-size:13px;display:none}
+.ok{margin-top:14px;padding:16px;border-radius:10px;background:rgba(82,196,122,.14);border:1px solid rgba(82,196,122,.35);color:#9bf0b8;font-size:14px;text-align:center;display:none}
+</style></head><body><div class=""card"">
+<div class=""badge"">SOULBLOCK STUDIO • THE LOST SOUL</div>
+<h1>Вход через Ely.by</h1>
+<p class=""sub"">Войдите в свой аккаунт Ely.by — лаунчер автоматически подхватит профиль и скин. Нет аккаунта? Зарегистрируйтесь на официальном сайте.</p>
+<form id=""f"">
+<label>ЛОГИН ИЛИ EMAIL ELY.BY</label>
+<input id=""login"" autocomplete=""username"" placeholder=""Ваш ник или email"" required>
+<label>ПАРОЛЬ ELY.BY</label>
+<input id=""pass"" type=""password"" autocomplete=""current-password"" placeholder=""Пароль от Ely.by"" required>
+<button class=""btn"" id=""btn"" type=""submit"">Войти в The Lost Soul</button>
+</form>
+<div class=""links"">
+<a class=""ghost"" href=""https://account.ely.by/register"" target=""_blank"">Регистрация на Ely.by →</a>
+<a class=""ghost"" href=""https://ely.by/skins"" target=""_blank"">Каталог скинов →</a>
+</div>
+<div class=""err"" id=""err""></div>
+<div class=""ok"" id=""ok""></div>
+</div><script>
+const f=document.getElementById('f'),btn=document.getElementById('btn'),err=document.getElementById('err'),ok=document.getElementById('ok');
+f.addEventListener('submit',async e=>{
+ e.preventDefault(); err.style.display='none'; btn.disabled=true; btn.textContent='Входим...';
+ try{
+  const r=await fetch('/do-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:document.getElementById('login').value,password:document.getElementById('pass').value})});
+  const d=await r.json();
+  if(d.ok){ f.style.display='none'; ok.style.display='block'; ok.innerHTML='<b>Готово!</b> Вы вошли как <b>'+d.username+'</b>.<br>Можете закрыть эту вкладку и вернуться в лаунчер.'; }
+  else{ err.style.display='block'; err.textContent=d.error||'Неверный логин или пароль'; btn.disabled=false; btn.textContent='Войти в The Lost Soul'; }
+ }catch(ex){ err.style.display='block'; err.textContent='Ошибка соединения с лаунчером'; btn.disabled=false; btn.textContent='Войти в The Lost Soul'; }
+});
+</script></body></html>";
         }
     }
 
