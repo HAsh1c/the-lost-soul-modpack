@@ -411,24 +411,23 @@ namespace TheLostSoulLauncher
 
         private void AddQuad(List<Face> faces, Vec3 tl, Vec3 tr, Vec3 br, Vec3 bl, int u, int v, int pw, int ph, bool isOverlay)
         {
-            // Normal via cross product (tr - tl) x (bl - tl)
+            // Outward normal via cross product (bl - tl) x (tr - tl) in right-handed Y-up, +Z-front space
             float ax = tr.X - tl.X, ay = tr.Y - tl.Y, az = tr.Z - tl.Z;
             float bx = bl.X - tl.X, by = bl.Y - tl.Y, bz = bl.Z - tl.Z;
-            float nx = ay * bz - az * by;
-            float ny = az * bx - ax * bz;
-            float nz = ax * by - ay * bx;
+            float nx = by * az - bz * ay;
+            float ny = bz * ax - bx * az;
+            float nz = bx * ay - by * ax;
 
-            // Backface culling (camera looks along -Z, visible faces have nz > 0)
-            if (!isOverlay && nz <= 0.0001f) return;
-            if (isOverlay && nz <= 0.0001f) return;
+            // Backface culling (camera sits at +Z looking toward -Z; front-facing quads have nz > 0)
+            if (nz <= 0.0001f) return;
 
             float len = (float)Math.Sqrt(nx * nx + ny * ny + nz * nz);
             if (len < 0.0001f) return;
             nx /= len; ny /= len; nz /= len;
 
-            // Soft directional lighting
+            // Soft directional lighting (bright enough for dark skins)
             float light = Math.Max(0f, nx * 0.25f + ny * 0.45f + nz * 0.85f);
-            float shade = 0.68f + 0.32f * light;
+            float shade = 0.78f + 0.22f * light;
 
             var pixels = SampleRect(u, v, pw, ph);
             if (isOverlay)
@@ -443,7 +442,7 @@ namespace TheLostSoulLauncher
             faces.Add(new Face
             {
                 V = new[] { tl, tr, br, bl },
-                Depth = (tl.Z + tr.Z + br.Z + bl.Z) * 0.25f + (isOverlay ? 0.06f : 0f),
+                Depth = (tl.Z + tr.Z + br.Z + bl.Z) * 0.25f + (isOverlay ? 0.12f : 0f),
                 Shade = shade,
                 Pixels = pixels,
                 Pw = pw,
