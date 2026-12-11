@@ -157,6 +157,9 @@ namespace TheLostSoulLauncher
         public bool UseCustomSkin = false;
         public bool CloseOnLaunch = false;
         public bool DownloadWorld = true;
+        public string PerfPreset = "custom";
+        public string CustomBgPath = "";
+        public string LiveBgEffect = "rain";
         public string ModpackUrl = "https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest/download/TheLostSoul_Modpack.zip";
 
         public static string GetDefaultDir()
@@ -230,6 +233,9 @@ namespace TheLostSoulLauncher
                         case "url": if (!string.IsNullOrEmpty(v)) ModpackUrl = v; break;
                         case "close": CloseOnLaunch = v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
                         case "download_world": DownloadWorld = v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                        case "perf_preset": if (!string.IsNullOrEmpty(v)) PerfPreset = v; break;
+                        case "custom_bg": CustomBgPath = v; break;
+                        case "live_bg_effect": if (!string.IsNullOrEmpty(v)) LiveBgEffect = v; break;
                     }
                 }
             }
@@ -252,6 +258,9 @@ namespace TheLostSoulLauncher
             sb.AppendLine("use_custom_skin=" + (UseCustomSkin ? "true" : "false"));
             sb.AppendLine("close=" + (CloseOnLaunch ? "true" : "false"));
             sb.AppendLine("download_world=" + (DownloadWorld ? "true" : "false"));
+            sb.AppendLine("perf_preset=" + (string.IsNullOrWhiteSpace(PerfPreset) ? "custom" : PerfPreset));
+            sb.AppendLine("custom_bg=" + (CustomBgPath ?? ""));
+            sb.AppendLine("live_bg_effect=" + (string.IsNullOrWhiteSpace(LiveBgEffect) ? "rain" : LiveBgEffect));
 
             string content = sb.ToString();
             try
@@ -810,14 +819,27 @@ namespace TheLostSoulLauncher
             };
 
             var jvmArgs = new List<string>();
-            jvmArgs.Add("-Xms2G");
+            int xmsGb = Math.Max(1, Math.Min(cfg.RamGb, cfg.RamGb <= 6 ? 2 : 4));
+            string g1Region = cfg.RamGb > 12 ? "32M" : "16M";
+            jvmArgs.Add("-Xms" + xmsGb + "G");
             jvmArgs.Add("-Xmx" + cfg.RamGb + "G");
             jvmArgs.Add("-XX:+UseG1GC");
+            jvmArgs.Add("-XX:+ParallelRefProcEnabled");
+            jvmArgs.Add("-XX:MaxGCPauseMillis=35");
             jvmArgs.Add("-XX:+UnlockExperimentalVMOptions");
-            jvmArgs.Add("-XX:G1NewSizePercent=20");
+            jvmArgs.Add("-XX:+DisableExplicitGC");
+            jvmArgs.Add("-XX:+PerfDisableSharedMem");
+            jvmArgs.Add("-XX:G1NewSizePercent=30");
+            jvmArgs.Add("-XX:G1MaxNewSizePercent=40");
+            jvmArgs.Add("-XX:G1HeapRegionSize=" + g1Region);
             jvmArgs.Add("-XX:G1ReservePercent=20");
-            jvmArgs.Add("-XX:MaxGCPauseMillis=50");
-            jvmArgs.Add("-XX:G1HeapRegionSize=32M");
+            jvmArgs.Add("-XX:G1HeapWastePercent=5");
+            jvmArgs.Add("-XX:G1MixedGCCountTarget=4");
+            jvmArgs.Add("-XX:InitiatingHeapOccupancyPercent=15");
+            jvmArgs.Add("-XX:G1MixedGCLiveThresholdPercent=90");
+            jvmArgs.Add("-XX:G1RSetUpdatingPauseTimePercent=5");
+            jvmArgs.Add("-XX:SurvivorRatio=32");
+            jvmArgs.Add("-XX:MaxTenuringThreshold=1");
             jvmArgs.Add("-Dfile.encoding=UTF-8");
             jvmArgs.Add("-Dsun.stdout.encoding=UTF-8");
             jvmArgs.Add("-Dsun.stderr.encoding=UTF-8");
@@ -1334,6 +1356,12 @@ f.addEventListener('submit',async e=>{
         private static void Main(string[] args)
         {
             // Support --test-args <dir> for automated verification without GUI
+            if (args.Length >= 3 && args[0] == "--apply-preset")
+            {
+                string msg = PerformancePresets.ApplyPreset(args[1], args[2], null);
+                Console.WriteLine(msg);
+                return;
+            }
             if (args.Length >= 2 && args[0] == "--test-check")
             {
                 string reason;
