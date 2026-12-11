@@ -14,7 +14,7 @@ set CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe
   /r:System.IO.Compression.dll ^
   /r:System.IO.Compression.FileSystem.dll ^
   /r:System.Web.Extensions.dll ^
-  Program.cs UI.cs Skin3D.cs
+  Program.cs UI.cs Skin3D.cs PerformancePresets.cs LauncherTerminalAndTools.cs
 if %errorlevel% neq 0 (
   echo Build FAILED!
   exit /b %errorlevel%
