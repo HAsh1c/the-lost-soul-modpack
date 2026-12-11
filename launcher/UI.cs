@@ -17,15 +17,46 @@ namespace TheLostSoulLauncher
     {
         public static GraphicsPath RoundedRect(Rectangle r, int radius)
         {
+            return ChamferRect(r, Math.Min(radius, 8));
+        }
+
+        public static GraphicsPath ChamferRect(Rectangle r, int cut)
+        {
             var path = new GraphicsPath();
-            int d = radius * 2;
-            if (d <= 0) { path.AddRectangle(r); return path; }
-            path.AddArc(r.X, r.Y, d, d, 180, 90);
-            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            int c = Math.Max(0, Math.Min(cut, Math.Min(r.Width / 3, r.Height / 3)));
+            if (c <= 0) { path.AddRectangle(r); return path; }
+            path.AddPolygon(new[]
+            {
+                new Point(r.X + c, r.Y),
+                new Point(r.Right - c, r.Y),
+                new Point(r.Right, r.Y + c),
+                new Point(r.Right, r.Bottom - c),
+                new Point(r.Right - c, r.Bottom),
+                new Point(r.X + c, r.Bottom),
+                new Point(r.X, r.Bottom - c),
+                new Point(r.X, r.Y + c)
+            });
             path.CloseFigure();
             return path;
+        }
+
+        public static void DrawCornerBrackets(Graphics g, Rectangle r, int len, Color color)
+        {
+            using (var pen = new Pen(color, 1.4f))
+            {
+                // Top-left
+                g.DrawLine(pen, r.X, r.Y + len, r.X, r.Y);
+                g.DrawLine(pen, r.X, r.Y, r.X + len, r.Y);
+                // Top-right
+                g.DrawLine(pen, r.Right - len, r.Y, r.Right, r.Y);
+                g.DrawLine(pen, r.Right, r.Y, r.Right, r.Y + len);
+                // Bottom-left
+                g.DrawLine(pen, r.X, r.Bottom - len, r.X, r.Bottom);
+                g.DrawLine(pen, r.X, r.Bottom, r.X + len, r.Bottom);
+                // Bottom-right
+                g.DrawLine(pen, r.Right - len, r.Bottom, r.Right, r.Bottom);
+                g.DrawLine(pen, r.Right, r.Bottom - len, r.Right, r.Bottom);
+            }
         }
 
         public static Image LoadEmbeddedImage(string resName)
@@ -54,6 +85,7 @@ namespace TheLostSoulLauncher
         public TlsButtonStyle ButtonStyle { get; set; }
         public int CornerRadius { get; set; }
         public ContentAlignment TextAlign { get; set; }
+        public string SubText { get; set; }
         private bool _hover;
         private bool _down;
 
@@ -80,64 +112,65 @@ namespace TheLostSoulLauncher
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
             var r = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (var path = UiDraw.RoundedRect(r, CornerRadius))
+            int cut = (ButtonStyle == TlsButtonStyle.NavActive || ButtonStyle == TlsButtonStyle.NavItem) ? 4 : Math.Min(CornerRadius, 8);
+            using (var path = UiDraw.ChamferRect(r, cut))
             {
                 Color cTop, cBot, border, fg;
                 if (!Enabled)
                 {
-                    cTop = Color.FromArgb(140, 22, 28, 38);
-                    cBot = Color.FromArgb(140, 18, 22, 30);
-                    border = Color.FromArgb(32, 180, 198, 220);
-                    fg = Color.FromArgb(98, 112, 128);
+                    cTop = Color.FromArgb(140, 20, 22, 26);
+                    cBot = Color.FromArgb(140, 15, 17, 20);
+                    border = Color.FromArgb(30, 180, 188, 196);
+                    fg = Color.FromArgb(92, 98, 108);
                 }
                 else if (ButtonStyle == TlsButtonStyle.Amber)
                 {
-                    cTop = _down ? Color.FromArgb(196, 126, 52) : (_hover ? Color.FromArgb(238, 174, 100) : Color.FromArgb(224, 156, 84));
-                    cBot = _down ? Color.FromArgb(164, 100, 38) : (_hover ? Color.FromArgb(206, 138, 64) : Color.FromArgb(188, 120, 50));
-                    border = Color.FromArgb(150, 255, 224, 184);
-                    fg = Color.FromArgb(14, 16, 20);
+                    cTop = _down ? Color.FromArgb(196, 120, 38) : (_hover ? Color.FromArgb(255, 188, 92) : Color.FromArgb(236, 160, 66));
+                    cBot = _down ? Color.FromArgb(158, 92, 26) : (_hover ? Color.FromArgb(218, 138, 46) : Color.FromArgb(196, 118, 38));
+                    border = _hover ? Color.FromArgb(210, 255, 232, 185) : Color.FromArgb(145, 255, 212, 146);
+                    fg = Color.FromArgb(14, 15, 18);
                 }
                 else if (ButtonStyle == TlsButtonStyle.Danger)
                 {
-                    cTop = _hover ? Color.FromArgb(196, 68, 68) : Color.FromArgb(172, 54, 54);
-                    cBot = _hover ? Color.FromArgb(158, 44, 44) : Color.FromArgb(136, 38, 38);
-                    border = Color.FromArgb(110, 255, 170, 170);
+                    cTop = _hover ? Color.FromArgb(214, 64, 64) : Color.FromArgb(178, 48, 48);
+                    cBot = _hover ? Color.FromArgb(168, 40, 40) : Color.FromArgb(138, 32, 32);
+                    border = Color.FromArgb(125, 255, 162, 162);
                     fg = Color.White;
                 }
                 else if (ButtonStyle == TlsButtonStyle.NavActive)
                 {
-                    cTop = Color.FromArgb(44, 212, 146, 76);
-                    cBot = Color.FromArgb(30, 212, 146, 76);
-                    border = Color.FromArgb(90, 212, 146, 76);
-                    fg = Color.FromArgb(242, 194, 134);
+                    cTop = Color.FromArgb(34, 236, 160, 66);
+                    cBot = Color.FromArgb(18, 236, 160, 66);
+                    border = Color.FromArgb(72, 236, 160, 66);
+                    fg = Color.FromArgb(255, 204, 126);
                 }
                 else if (ButtonStyle == TlsButtonStyle.NavItem)
                 {
-                    cTop = _hover ? Color.FromArgb(26, 188, 206, 226) : Color.Transparent;
+                    cTop = _hover ? Color.FromArgb(24, 210, 218, 226) : Color.Transparent;
                     cBot = cTop;
-                    border = Color.Transparent;
-                    fg = _hover ? Color.FromArgb(234, 240, 246) : Color.FromArgb(152, 166, 182);
+                    border = _hover ? Color.FromArgb(36, 210, 218, 226) : Color.Transparent;
+                    fg = _hover ? Color.FromArgb(242, 246, 250) : Color.FromArgb(148, 156, 168);
                 }
                 else if (ButtonStyle == TlsButtonStyle.HeaderClose)
                 {
-                    cTop = _hover ? Color.FromArgb(205, 192, 52, 52) : Color.Transparent;
+                    cTop = _hover ? Color.FromArgb(215, 198, 46, 46) : Color.FromArgb(65, 20, 22, 26);
                     cBot = cTop;
-                    border = Color.Transparent;
-                    fg = _hover ? Color.White : Color.FromArgb(172, 184, 198);
+                    border = _hover ? Color.FromArgb(160, 255, 130, 130) : Color.FromArgb(32, 190, 200, 210);
+                    fg = _hover ? Color.White : Color.FromArgb(168, 176, 186);
                 }
                 else if (ButtonStyle == TlsButtonStyle.HeaderGhost)
                 {
-                    cTop = _hover ? Color.FromArgb(165, 30, 40, 54) : Color.FromArgb(80, 16, 22, 32);
+                    cTop = _hover ? Color.FromArgb(185, 34, 38, 44) : Color.FromArgb(95, 18, 21, 26);
                     cBot = cTop;
-                    border = _hover ? Color.FromArgb(120, 212, 146, 76) : Color.FromArgb(34, 188, 206, 226);
-                    fg = _hover ? Color.FromArgb(238, 198, 148) : Color.FromArgb(178, 192, 206);
+                    border = _hover ? Color.FromArgb(150, 236, 160, 66) : Color.FromArgb(38, 190, 200, 210);
+                    fg = _hover ? Color.FromArgb(252, 204, 132) : Color.FromArgb(182, 190, 200);
                 }
                 else
                 {
-                    cTop = _down ? Color.FromArgb(230, 20, 26, 36) : (_hover ? Color.FromArgb(238, 32, 42, 56) : Color.FromArgb(218, 20, 27, 38));
-                    cBot = _down ? Color.FromArgb(230, 16, 21, 30) : (_hover ? Color.FromArgb(238, 25, 33, 45) : Color.FromArgb(218, 15, 21, 30));
-                    border = _hover ? Color.FromArgb(140, 212, 146, 76) : Color.FromArgb(44, 188, 206, 226);
-                    fg = _hover ? Color.White : Color.FromArgb(218, 226, 235);
+                    cTop = _down ? Color.FromArgb(235, 18, 21, 26) : (_hover ? Color.FromArgb(238, 32, 37, 44) : Color.FromArgb(215, 20, 24, 29));
+                    cBot = _down ? Color.FromArgb(235, 14, 16, 20) : (_hover ? Color.FromArgb(238, 24, 28, 34) : Color.FromArgb(215, 14, 17, 21));
+                    border = _hover ? Color.FromArgb(170, 236, 160, 66) : Color.FromArgb(46, 190, 200, 210);
+                    fg = _hover ? Color.White : Color.FromArgb(216, 222, 230);
                 }
 
                 if (cTop.A > 0)
@@ -150,19 +183,43 @@ namespace TheLostSoulLauncher
                     using (var pen = new Pen(border, 1f))
                         g.DrawPath(pen, path);
                 }
-
-                TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis;
-                Rectangle tr = new Rectangle(0, 0, Width, Height);
-                if (TextAlign == ContentAlignment.MiddleLeft)
+                if (ButtonStyle == TlsButtonStyle.NavActive)
                 {
-                    flags |= TextFormatFlags.Left;
-                    tr = new Rectangle(16, 0, Width - 24, Height);
+                    using (var brBar = new SolidBrush(Color.FromArgb(242, 168, 72)))
+                        g.FillRectangle(brBar, 8, Height - 3, Width - 16, 2);
+                }
+                else if (ButtonStyle == TlsButtonStyle.Amber && Enabled)
+                {
+                    using (var penTop = new Pen(Color.FromArgb(95, 255, 242, 210), 1f))
+                        g.DrawLine(penTop, cut + 2, 1, Width - cut - 3, 1);
+                }
+
+                if (!string.IsNullOrEmpty(SubText))
+                {
+                    var topR = new Rectangle(6, 6, Width - 12, (Height / 2) - 4);
+                    var subR = new Rectangle(6, (Height / 2) + 1, Width - 12, (Height / 2) - 6);
+                    Color subFg = (ButtonStyle == TlsButtonStyle.Amber)
+                        ? Color.FromArgb(46, 34, 20)
+                        : (_hover ? Color.FromArgb(204, 214, 226) : Color.FromArgb(136, 152, 170));
+                    TextRenderer.DrawText(g, Text, Font, topR, fg, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    using (var subFont = new Font("Segoe UI", 7.4f, FontStyle.Regular))
+                        TextRenderer.DrawText(g, SubText, subFont, subR, subFg, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
                 }
                 else
                 {
-                    flags |= TextFormatFlags.HorizontalCenter;
+                    TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis;
+                    Rectangle tr = new Rectangle(0, 0, Width, Height);
+                    if (TextAlign == ContentAlignment.MiddleLeft)
+                    {
+                        flags |= TextFormatFlags.Left;
+                        tr = new Rectangle(16, 0, Width - 24, Height);
+                    }
+                    else
+                    {
+                        flags |= TextFormatFlags.HorizontalCenter;
+                    }
+                    TextRenderer.DrawText(g, Text, Font, tr, fg, flags);
                 }
-                TextRenderer.DrawText(g, Text, Font, tr, fg, flags);
             }
         }
     }
@@ -187,21 +244,21 @@ namespace TheLostSoulLauncher
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var r = new Rectangle(0, 0, Width - 1, Height - 1);
-            int rad = Math.Max(2, Height / 2);
-
-            using (var track = UiDraw.RoundedRect(r, rad))
-            {
-                using (var bg = new SolidBrush(Color.FromArgb(215, 18, 24, 34))) g.FillPath(bg, track);
-                using (var pen = new Pen(Color.FromArgb(36, 188, 206, 226), 1f)) g.DrawPath(pen, track);
-            }
+            using (var bg = new SolidBrush(Color.FromArgb(225, 16, 19, 24))) g.FillRectangle(bg, r);
+            using (var pen = new Pen(Color.FromArgb(44, 196, 206, 218), 1f)) g.DrawRectangle(pen, r);
 
             if (_value > 0)
             {
-                int fw = Math.Max(Height, (int)((Width - 1) * (_value / 100.0)));
-                var fr = new Rectangle(0, 0, Math.Min(Width - 1, fw), Height - 1);
-                using (var fillPath = UiDraw.RoundedRect(fr, rad))
-                using (var br = new LinearGradientBrush(fr, Color.FromArgb(196, 124, 52), Color.FromArgb(244, 186, 112), LinearGradientMode.Horizontal))
-                    g.FillPath(br, fillPath);
+                int fw = Math.Max(4, (int)((Width - 2) * (_value / 100.0)));
+                var fr = new Rectangle(1, 1, Math.Min(Width - 2, fw), Math.Max(1, Height - 2));
+                using (var br = new LinearGradientBrush(fr, Color.FromArgb(196, 118, 38), Color.FromArgb(255, 198, 102), LinearGradientMode.Horizontal))
+                    g.FillRectangle(br, fr);
+                // Subtle tactical segment ticks
+                using (var tickPen = new Pen(Color.FromArgb(75, 12, 14, 18), 1f))
+                {
+                    for (int tx = 18; tx < fr.Right; tx += 18)
+                        g.DrawLine(tickPen, tx, 1, tx, Height - 2);
+                }
             }
         }
     }
@@ -347,11 +404,11 @@ namespace TheLostSoulLauncher
         }
     }
 
-    internal class MainForm : Form
+    internal partial class MainForm : Form
     {
-        private const int SidebarW = 220;
-        private const int FormW = 1020;
-        private const int FormH = 620;
+        private const int TopBarH = 56;
+        private const int FormW = 1120;
+        private const int FormH = 668;
 
         private LauncherConfig _cfg;
         private Image _bgImage;
@@ -362,9 +419,18 @@ namespace TheLostSoulLauncher
         private Panel[] _pages;
         private int _activePage = 0;
 
-        // Sidebar profile
+        // Sidebar profile & window chrome
         private Label _lblSideUser;
         private Label _lblSideLicense;
+        private TlsButton _btnSite;
+        private TlsButton _btnTg;
+        private TlsButton _btnDc;
+        private TlsButton _btnClose;
+        private TlsButton _btnMax;
+        private TlsButton _btnMin;
+        private TlsButton _btnWallpaper;
+        private bool _isFullscreen = false;
+        private Rectangle _normalBounds;
 
         // Page 0: Home
         private DoubleBufferedPanel _pageHome;
@@ -383,6 +449,10 @@ namespace TheLostSoulLauncher
         private TlsButton _btnBrowse;
         private TlsRamSlider _trkRam;
         private Label _lblRamVal;
+        private TlsButton[] _presetBtns;
+        private Label _lblPresetSpec;
+        private Label _lblPresetDesc;
+        private Label _lblPresetStatus;
         private CheckBox _chkWorld;
         private CheckBox _chkClose;
 
@@ -401,8 +471,7 @@ namespace TheLostSoulLauncher
         private TlsButton _btnActivateKey;
         private Label _lblLicMsg;
 
-        // Page 4: Console
-        private TextBox _txtLog;
+        // Page 4 & 5: Tools & Interactive Terminal (defined in LauncherTerminalAndTools.cs)
 
         private int _totalRamGb = 16;
         private bool _isBusy = false;
@@ -443,9 +512,151 @@ namespace TheLostSoulLauncher
         {
             if (e.Button == MouseButtons.Left)
             {
+                if (e.Clicks == 2)
+                {
+                    ToggleFullscreen();
+                    return;
+                }
+                if (_isFullscreen) return;
                 NativeMethods.ReleaseCapture();
                 NativeMethods.SendMessage(Handle, 0xA1, 0x2, 0);
             }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.F11)
+            {
+                ToggleFullscreen();
+                return true;
+            }
+            if (keyData == Keys.Escape && _isFullscreen)
+            {
+                ToggleFullscreen();
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        private void ToggleFullscreen()
+        {
+            SuspendLayout();
+            if (!_isFullscreen)
+            {
+                _normalBounds = Bounds;
+                _isFullscreen = true;
+                var scr = Screen.FromControl(this).Bounds;
+                Bounds = scr;
+                if (_btnMax != null) _btnMax.Text = "❐";
+            }
+            else
+            {
+                _isFullscreen = false;
+                if (_normalBounds.Width >= FormW && _normalBounds.Height >= FormH)
+                    Bounds = _normalBounds;
+                else
+                {
+                    Size = new Size(FormW, FormH);
+                    CenterToScreen();
+                }
+                if (_btnMax != null) _btnMax.Text = "□";
+            }
+            UpdateResponsiveLayout();
+            ResumeLayout(true);
+            Invalidate(true);
+        }
+
+        private void UpdateResponsiveLayout()
+        {
+            int w = ClientSize.Width;
+            int h = ClientSize.Height;
+            int bodyH = Math.Max(520, h - TopBarH);
+
+            // Top-right window controls & profile pill
+            if (_btnClose != null) _btnClose.Location = new Point(w - 42, 14);
+            if (_btnMax != null) _btnMax.Location = new Point(w - 78, 14);
+            if (_btnMin != null) _btnMin.Location = new Point(w - 114, 14);
+            if (_btnWallpaper != null) _btnWallpaper.Location = new Point(w - 186, 14);
+
+            int pillX = w - 318;
+            if (_lblSideUser != null) _lblSideUser.Location = new Point(pillX + 10, 11);
+            if (_lblSideLicense != null) _lblSideLicense.Location = new Point(pillX + 10, 29);
+
+            // Page 0 (Home): full-bleed animated viewport under top bar
+            if (_pageHome != null)
+            {
+                _pageHome.Location = new Point(0, TopBarH);
+                _pageHome.Size = new Size(w, bodyH);
+
+                int deckW = Math.Min(w - 56, 1220);
+                int deckX = (w - deckW) / 2;
+                int deckH = 138;
+                int deckY = bodyH - deckH - 20;
+                int innerX = deckX + 18;
+                int innerW = deckW - 36;
+
+                int logoH = (_logoImage != null) ? Math.Min(_logoImage.Height, 130) : 110;
+                if (_lblHeroBadge != null)
+                {
+                    _lblHeroBadge.Location = new Point(deckX + 6, 30 + logoH + 10);
+                    _lblHeroBadge.Size = new Size(Math.Min(560, deckW - 20), 26);
+                }
+
+                // Community links top-right of floating command deck
+                if (_btnDc != null) _btnDc.Location = new Point(deckX + deckW - 18 - 64, deckY + 10);
+                if (_btnTg != null) _btnTg.Location = new Point(deckX + deckW - 18 - 64 - 6 - 50, deckY + 10);
+                if (_btnSite != null) _btnSite.Location = new Point(deckX + deckW - 18 - 64 - 6 - 50 - 6 - 54, deckY + 10);
+
+                if (_lblStatus != null)
+                {
+                    _lblStatus.Location = new Point(innerX, deckY + 12);
+                    _lblStatus.Size = new Size(Math.Max(200, innerW - 196), 20);
+                }
+                if (_progress != null)
+                {
+                    _progress.Location = new Point(innerX, deckY + 38);
+                    _progress.Size = new Size(innerW, 6);
+                }
+
+                // Bottom row inside command deck: 3 telemetry tiles left + Launch cluster right
+                int rowY = deckY + 56;
+                int rightClusterW = 246 + 10 + 132 + 10 + 78;
+                int tileAreaW = Math.Max(360, innerW - rightClusterW - 18);
+                int tileW = (tileAreaW - 20) / 3;
+
+                if (_lblChipAcc != null) { _lblChipAcc.Location = new Point(innerX + 12, rowY + 26); _lblChipAcc.Size = new Size(tileW - 20, 22); }
+                if (_lblChipRam != null) { _lblChipRam.Location = new Point(innerX + (tileW + 10) + 12, rowY + 26); _lblChipRam.Size = new Size(tileW - 20, 22); }
+                if (_lblChipState != null) { _lblChipState.Location = new Point(innerX + 2 * (tileW + 10) + 12, rowY + 26); _lblChipState.Size = new Size(tileW - 20, 22); }
+
+                int launchX = innerX + innerW - rightClusterW;
+                if (_btnMain != null) { _btnMain.Location = new Point(launchX, rowY); _btnMain.Size = new Size(246, 62); }
+                if (_btnUpdates != null) { _btnUpdates.Location = new Point(launchX + 256, rowY); _btnUpdates.Size = new Size(132, 62); }
+                if (_btnOpenDirHome != null) { _btnOpenDirHome.Location = new Point(launchX + 398, rowY); _btnOpenDirHome.Size = new Size(78, 62); }
+
+                _pageHome.Invalidate();
+            }
+
+            // Pages 1..5: centered 800x604 content area below top bar
+            if (_pages != null)
+            {
+                int px = Math.Max(0, (w - 800) / 2);
+                int py = TopBarH + Math.Max(0, (bodyH - 604) / 2);
+                for (int i = 1; i < _pages.Length; i++)
+                {
+                    if (_pages[i] != null)
+                    {
+                        _pages[i].Location = new Point(px, py);
+                        _pages[i].Size = new Size(800, 604);
+                    }
+                }
+            }
+
+            if (_btnClose != null) _btnClose.BringToFront();
+            if (_btnMax != null) _btnMax.BringToFront();
+            if (_btnMin != null) _btnMin.BringToFront();
+            if (_btnWallpaper != null) _btnWallpaper.BringToFront();
+            if (_lblSideUser != null) _lblSideUser.BringToFront();
+            if (_lblSideLicense != null) _lblSideLicense.BringToFront();
         }
 
         private void OpenUrl(string url)
@@ -461,43 +672,44 @@ namespace TheLostSoulLauncher
             FormBorderStyle = FormBorderStyle.None;
             Size = new Size(FormW, FormH);
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Color.FromArgb(9, 12, 18);
+            BackColor = Color.FromArgb(10, 12, 15);
             ForeColor = Color.FromArgb(232, 238, 244);
             Font = new Font("Segoe UI", 9.5f);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             MouseDown += DragWindow;
 
-            // Sidebar nav buttons
-            string[] navLabels = { "Главная", "Настройки", "Аккаунт", "Лицензия", "Консоль" };
+            // Top horizontal tactical navigation bar
+            string[] navLabels = { "ГЛАВНАЯ", "НАСТРОЙКИ", "АККАУНТ", "ЛИЦЕНЗИЯ", "ИНСТРУМЕНТЫ", "ТЕРМИНАЛ" };
+            int[] navWidths = { 82, 94, 80, 86, 114, 88 };
             _navBtns = new TlsButton[navLabels.Length];
-            int ny = 96;
+            int nx = 216;
             for (int i = 0; i < navLabels.Length; i++)
             {
                 int idx = i;
                 var b = new TlsButton
                 {
                     Text = navLabels[i],
-                    Location = new Point(16, ny),
-                    Size = new Size(SidebarW - 32, 40),
+                    Location = new Point(nx, 11),
+                    Size = new Size(navWidths[i], 34),
                     ButtonStyle = i == 0 ? TlsButtonStyle.NavActive : TlsButtonStyle.NavItem,
-                    TextAlign = ContentAlignment.MiddleLeft,
-                    CornerRadius = 9,
-                    Font = new Font("Segoe UI", 9.8f, FontStyle.Bold)
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    CornerRadius = 4,
+                    Font = new Font("Segoe UI", 8.2f, FontStyle.Bold)
                 };
                 b.Click += (s, e) => SwitchPage(idx);
                 Controls.Add(b);
                 _navBtns[i] = b;
-                ny += 46;
+                nx += navWidths[i] + 5;
             }
 
-            // Sidebar bottom profile card labels
+            // Top-right compact profile pill labels
             _lblSideUser = new Label
             {
-                Location = new Point(26, 488),
-                Size = new Size(SidebarW - 52, 20),
-                BackColor = Color.FromArgb(18, 24, 34),
-                ForeColor = Color.FromArgb(232, 238, 244),
-                Font = new Font("Segoe UI", 9.2f, FontStyle.Bold),
+                Location = new Point(FormW - 308, 11),
+                Size = new Size(108, 18),
+                BackColor = Color.FromArgb(18, 21, 26),
+                ForeColor = Color.FromArgb(236, 240, 245),
+                Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             _lblSideUser.Click += (s, e) => SwitchPage(2);
@@ -505,180 +717,227 @@ namespace TheLostSoulLauncher
 
             _lblSideLicense = new Label
             {
-                Text = "● Проверка ключа...",
-                Location = new Point(26, 510),
-                Size = new Size(SidebarW - 52, 18),
-                BackColor = Color.FromArgb(18, 24, 34),
-                ForeColor = Color.FromArgb(156, 172, 190),
-                Font = new Font("Segoe UI", 8f),
+                Text = "● Проверка...",
+                Location = new Point(FormW - 308, 29),
+                Size = new Size(108, 15),
+                BackColor = Color.FromArgb(18, 21, 26),
+                ForeColor = Color.FromArgb(156, 168, 182),
+                Font = new Font("Segoe UI", 7.3f),
                 Cursor = Cursors.Hand
             };
             _lblSideLicense.Click += (s, e) => SwitchPage(3);
             Controls.Add(_lblSideLicense);
 
-            // Sidebar compact links
-            int sx = 16;
-            var btnSite = new TlsButton { Text = "Сайт", Location = new Point(sx, 558), Size = new Size(58, 30), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 7, Font = new Font("Segoe UI", 8.2f) };
-            btnSite.Click += (s, e) => OpenUrl("https://hash1c.github.io/the-lost-soul-modpack/");
-            Controls.Add(btnSite);
-
-            var btnTg = new TlsButton { Text = "ТГК", Location = new Point(sx + 64, 558), Size = new Size(54, 30), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 7, Font = new Font("Segoe UI", 8.2f) };
-            btnTg.Click += (s, e) => OpenUrl("https://t.me/The_Lost_Sou1");
-            Controls.Add(btnTg);
-
-            var btnDc = new TlsButton { Text = "Discord", Location = new Point(sx + 124, 558), Size = new Size(64, 30), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 7, Font = new Font("Segoe UI", 8.2f) };
-            btnDc.Click += (s, e) => OpenUrl("https://discord.gg/2VVnWUjtnh");
-            Controls.Add(btnDc);
-
             // Window controls (top right, always on top)
-            var btnClose = new TlsButton { Text = "✕", Location = new Point(FormW - 44, 10), Size = new Size(34, 28), ButtonStyle = TlsButtonStyle.HeaderClose, CornerRadius = 7, Font = new Font("Segoe UI", 9.5f) };
-            btnClose.Click += (s, e) => Close();
-            Controls.Add(btnClose);
+            _btnClose = new TlsButton { Text = "✕", Location = new Point(FormW - 42, 14), Size = new Size(32, 28), ButtonStyle = TlsButtonStyle.HeaderClose, CornerRadius = 4, Font = new Font("Segoe UI", 9.2f) };
+            _btnClose.Click += (s, e) => Close();
+            Controls.Add(_btnClose);
 
-            var btnMin = new TlsButton { Text = "—", Location = new Point(FormW - 82, 10), Size = new Size(34, 28), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 7, Font = new Font("Segoe UI", 9f) };
-            btnMin.Click += (s, e) => WindowState = FormWindowState.Minimized;
-            Controls.Add(btnMin);
+            _btnMax = new TlsButton { Text = "□", Location = new Point(FormW - 78, 14), Size = new Size(32, 28), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 4, Font = new Font("Segoe UI", 9.2f) };
+            _btnMax.Click += (s, e) => ToggleFullscreen();
+            Controls.Add(_btnMax);
 
-            // Build 5 pages inside right viewport (x=220, w=800, h=620)
-            _pages = new Panel[5];
+            _btnMin = new TlsButton { Text = "—", Location = new Point(FormW - 114, 14), Size = new Size(32, 28), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 4, Font = new Font("Segoe UI", 8.8f) };
+            _btnMin.Click += (s, e) => WindowState = FormWindowState.Minimized;
+            Controls.Add(_btnMin);
+
+            _btnWallpaper = new TlsButton { Text = "Обои", Location = new Point(FormW - 186, 14), Size = new Size(64, 28), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 4, Font = new Font("Segoe UI", 8.2f, FontStyle.Bold) };
+            _btnWallpaper.Click += (s, e) => OpenWallpaperDialog();
+            Controls.Add(_btnWallpaper);
+
+            // Build 6 pages below top bar
+            _pages = new Panel[6];
             _pages[0] = BuildHomePage();
             _pages[1] = BuildSettingsPage();
             _pages[2] = BuildAccountPage();
             _pages[3] = BuildLicensePage();
-            _pages[4] = BuildConsolePage();
+            _pages[4] = BuildToolsPage();
+            _pages[5] = BuildConsolePage();
 
             foreach (var p in _pages)
             {
-                p.Location = new Point(SidebarW, 0);
-                p.Size = new Size(FormW - SidebarW, FormH);
+                p.Location = new Point(0, TopBarH);
+                p.Size = new Size(FormW, FormH - TopBarH);
                 p.Visible = false;
                 Controls.Add(p);
             }
             _pages[0].Visible = true;
-            btnClose.BringToFront();
-            btnMin.BringToFront();
+            UpdateResponsiveLayout();
 
             RefreshAccountLabels();
-            Log("The Lost Soul Launcher v3.0 (SoulBlock Studio) запущен.");
+            Log("The Lost Soul Launcher v4.0 (Zone Command OS) запущен. F11 — полноэкранный режим.");
         }
 
         private Panel BuildHomePage()
         {
-            _pageHome = new DoubleBufferedPanel { BackColor = Color.FromArgb(9, 12, 18) };
+            _pageHome = new DoubleBufferedPanel { BackColor = Color.FromArgb(10, 12, 15) };
             _pageHome.MouseDown += DragWindow;
+            InitHomeBgAnimation();
             _pageHome.Paint += (s, e) =>
             {
                 var g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 
-                if (_bgImage != null)
-                    g.DrawImage(_bgImage, new Rectangle(0, 0, _pageHome.Width, _pageHome.Height));
+                int pw = _pageHome.Width;
+                int ph = _pageHome.Height;
+                PaintAnimatedHomeBackdrop(g, pw, ph);
 
-                // Cinematic vignette + smooth fade into bottom dock
-                using (var grad = new LinearGradientBrush(new Rectangle(0, 0, _pageHome.Width, _pageHome.Height),
-                    Color.FromArgb(90, 8, 11, 16), Color.FromArgb(248, 9, 12, 18), LinearGradientMode.Vertical))
+                // Subtle cinematic framing vignette (preserves campfire & cooling tower clarity)
+                using (var grad = new LinearGradientBrush(new Rectangle(0, 0, pw, ph),
+                    Color.FromArgb(95, 8, 10, 13), Color.FromArgb(225, 8, 10, 13), LinearGradientMode.Vertical))
                 {
                     var blend = new ColorBlend(4)
                     {
-                        Colors = new[] { Color.FromArgb(110, 8, 11, 16), Color.FromArgb(30, 8, 11, 16), Color.FromArgb(190, 9, 12, 18), Color.FromArgb(250, 9, 12, 18) },
-                        Positions = new[] { 0f, 0.32f, 0.72f, 1f }
+                        Colors = new[] { Color.FromArgb(105, 8, 10, 13), Color.FromArgb(12, 8, 10, 13), Color.FromArgb(75, 8, 10, 13), Color.FromArgb(225, 8, 10, 13) },
+                        Positions = new[] { 0f, 0.25f, 0.72f, 1f }
                     };
                     grad.InterpolationColors = blend;
-                    g.FillRectangle(grad, 0, 0, _pageHome.Width, _pageHome.Height);
+                    g.FillRectangle(grad, 0, 0, pw, ph);
                 }
 
-                // Official logo centered in hero
+                // Subtle HUD corner brackets & sector coordinates
+                UiDraw.DrawCornerBrackets(g, new Rectangle(16, 14, pw - 32, ph - 28), 14, Color.FromArgb(65, 236, 160, 66));
+                using (var fHud = new Font("Consolas", 7.8f))
+                using (var brHud = new SolidBrush(Color.FromArgb(135, 210, 218, 226)))
+                    g.DrawString("SECTOR 04 // 51.389° N  30.099° E  //  TLS-OS v4.0", fHud, brHud, pw - 326, 20);
+
+                int deckW = Math.Min(pw - 56, 1220);
+                int deckX = (pw - deckW) / 2;
+                int deckH = 138;
+                int deckY = ph - deckH - 20;
+                int innerX = deckX + 18;
+                int innerW = deckW - 36;
+
+                // Official logo top-left (leaves valley, cooling tower, and campfire unobstructed)
                 if (_logoImage != null)
                 {
-                    int lx = (_pageHome.Width - _logoImage.Width) / 2;
-                    g.DrawImage(_logoImage, lx, 86, _logoImage.Width, _logoImage.Height);
+                    int targetH = Math.Min(_logoImage.Height, 130);
+                    int targetW = (int)(_logoImage.Width * (targetH / (float)_logoImage.Height));
+                    g.DrawImage(_logoImage, deckX + 4, 28, targetW, targetH);
                 }
 
-                // 3 info chips above bottom dock
-                int chipY = 396, chipH = 66, chipW = 232, gap = 16, startX = 36;
-                string[] chipTitles = { "ПРОФИЛЬ", "ВЫДЕЛЕНО ОЗУ", "СОСТОЯНИЕ СБОРКИ" };
+                // Status badge backing strip under logo
+                if (_lblHeroBadge != null)
+                {
+                    var brRect = new Rectangle(_lblHeroBadge.Left - 8, _lblHeroBadge.Top - 2, Math.Min(420, _lblHeroBadge.Width), _lblHeroBadge.Height + 4);
+                    using (var bp = UiDraw.ChamferRect(brRect, 5))
+                    {
+                        using (var br = new SolidBrush(Color.FromArgb(155, 11, 14, 18))) g.FillPath(br, bp);
+                        using (var pen = new Pen(Color.FromArgb(55, 236, 160, 66), 1f)) g.DrawPath(pen, bp);
+                    }
+                    using (var accent = new SolidBrush(Color.FromArgb(236, 160, 66)))
+                        g.FillRectangle(accent, brRect.X, brRect.Y + 4, 3, brRect.Height - 8);
+                }
+
+                // Floating Chamfered Command Deck
+                var deckRect = new Rectangle(deckX, deckY, deckW, deckH);
+                using (var dp = UiDraw.ChamferRect(deckRect, 12))
+                {
+                    using (var br = new SolidBrush(Color.FromArgb(218, 12, 15, 19))) g.FillPath(br, dp);
+                    using (var pen = new Pen(Color.FromArgb(62, 196, 206, 218), 1f)) g.DrawPath(pen, dp);
+                }
+                // Top amber accent strip on command deck
+                using (var penTop = new Pen(Color.FromArgb(185, 236, 160, 66), 2f))
+                    g.DrawLine(penTop, deckX + 14, deckY + 1, deckX + 140, deckY + 1);
+
+                // 3 Tactical Telemetry Tiles on left half of Command Deck
+                int rowY = deckY + 56;
+                int rightClusterW = 246 + 10 + 132 + 10 + 78;
+                int tileAreaW = Math.Max(360, innerW - rightClusterW - 18);
+                int tileW = (tileAreaW - 20) / 3;
+                string[] tileTitles = { "ПРОФИЛЬ", "ПАМЯТЬ / ПРЕСЕТ", "СБОРКА" };
                 for (int i = 0; i < 3; i++)
                 {
-                    var r = new Rectangle(startX + i * (chipW + gap), chipY, chipW, chipH);
-                    using (var p = UiDraw.RoundedRect(r, 11))
+                    var tr = new Rectangle(innerX + i * (tileW + 10), rowY, tileW, 62);
+                    using (var tp = UiDraw.ChamferRect(tr, 6))
                     {
-                        using (var br = new SolidBrush(Color.FromArgb(196, 13, 18, 26))) g.FillPath(br, p);
-                        using (var pen = new Pen(Color.FromArgb(40, 188, 206, 226), 1f)) g.DrawPath(pen, p);
+                        using (var br = new SolidBrush(Color.FromArgb(205, 18, 22, 28))) g.FillPath(br, tp);
+                        using (var pen = new Pen(Color.FromArgb(42, 196, 206, 218), 1f)) g.DrawPath(pen, tp);
                     }
-                    using (var f = new Font("Segoe UI", 7.4f, FontStyle.Bold))
-                    using (var br = new SolidBrush(Color.FromArgb(130, 148, 166)))
-                        g.DrawString(chipTitles[i], f, br, r.X + 14, r.Y + 12);
+                    using (var bar = new SolidBrush(Color.FromArgb(190, 236, 160, 66)))
+                        g.FillRectangle(bar, tr.X, tr.Y + 8, 2, tr.Height - 16);
+                    using (var f = new Font("Consolas", 7.3f, FontStyle.Bold))
+                    using (var br = new SolidBrush(Color.FromArgb(136, 146, 160)))
+                        g.DrawString(tileTitles[i], f, br, tr.X + 11, tr.Y + 9);
                 }
-
-                // Bottom frosted dock
-                var dock = new Rectangle(0, 482, _pageHome.Width, _pageHome.Height - 482);
-                using (var br = new SolidBrush(Color.FromArgb(236, 11, 15, 22))) g.FillRectangle(br, dock);
-                using (var pen = new Pen(Color.FromArgb(34, 188, 206, 226), 1f)) g.DrawLine(pen, 0, 482, _pageHome.Width, 482);
             };
 
             _lblHeroBadge = new Label
             {
                 Text = "Проверка ключа и состояния сборки...",
-                Location = new Point(100, 214),
-                Size = new Size(600, 24),
-                TextAlign = ContentAlignment.MiddleCenter,
+                Location = new Point(36, 166),
+                Size = new Size(460, 26),
+                TextAlign = ContentAlignment.MiddleLeft,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(208, 220, 232),
-                Font = new Font("Segoe UI", 9.6f, FontStyle.Bold)
+                ForeColor = Color.FromArgb(216, 224, 234),
+                Font = new Font("Segoe UI", 9.0f, FontStyle.Bold)
             };
             _lblHeroBadge.MouseDown += DragWindow;
             _pageHome.Controls.Add(_lblHeroBadge);
 
-            // Chip value labels
-            _lblChipAcc = MakeChipVal(50, 426, 204);
+            // Community quick links inside Command Deck header
+            _btnSite = new TlsButton { Text = "Сайт", Location = new Point(880, 466), Size = new Size(54, 22), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 4, Font = new Font("Segoe UI", 7.8f) };
+            _btnSite.Click += (s, e) => OpenUrl("https://hash1c.github.io/the-lost-soul-modpack/");
+            _pageHome.Controls.Add(_btnSite);
+
+            _btnTg = new TlsButton { Text = "ТГК", Location = new Point(940, 466), Size = new Size(50, 22), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 4, Font = new Font("Segoe UI", 7.8f) };
+            _btnTg.Click += (s, e) => OpenUrl("https://t.me/The_Lost_Sou1");
+            _pageHome.Controls.Add(_btnTg);
+
+            _btnDc = new TlsButton { Text = "Discord", Location = new Point(996, 466), Size = new Size(64, 22), ButtonStyle = TlsButtonStyle.HeaderGhost, CornerRadius = 4, Font = new Font("Segoe UI", 7.8f) };
+            _btnDc.Click += (s, e) => OpenUrl("https://discord.gg/2VVnWUjtnh");
+            _pageHome.Controls.Add(_btnDc);
+
+            // Telemetry tile value labels
+            _lblChipAcc = MakeChipVal(58, 536, 156);
             _lblChipAcc.Cursor = Cursors.Hand;
             _lblChipAcc.Click += (s, e) => SwitchPage(2);
             _pageHome.Controls.Add(_lblChipAcc);
 
-            _lblChipRam = MakeChipVal(298, 426, 204);
+            _lblChipRam = MakeChipVal(240, 536, 156);
             _lblChipRam.Cursor = Cursors.Hand;
             _lblChipRam.Click += (s, e) => SwitchPage(1);
             _pageHome.Controls.Add(_lblChipRam);
 
-            _lblChipState = MakeChipVal(546, 426, 204);
+            _lblChipState = MakeChipVal(422, 536, 156);
             _pageHome.Controls.Add(_lblChipState);
 
-            // Bottom dock controls
+            // Command deck controls
             _lblStatus = new Label
             {
                 Text = "Готово к запуску",
-                Location = new Point(36, 496),
-                Size = new Size(728, 20),
+                Location = new Point(46, 468),
+                Size = new Size(760, 20),
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(162, 178, 196),
-                Font = new Font("Segoe UI", 8.8f)
+                ForeColor = Color.FromArgb(166, 178, 192),
+                Font = new Font("Consolas", 8.5f)
             };
             _pageHome.Controls.Add(_lblStatus);
 
-            _progress = new TlsProgressBar { Location = new Point(36, 522), Size = new Size(728, 7), Value = 0 };
+            _progress = new TlsProgressBar { Location = new Point(46, 494), Size = new Size(1028, 6), Value = 0 };
             _pageHome.Controls.Add(_progress);
 
             _btnMain = new TlsButton
             {
                 Text = "ИГРАТЬ",
-                Location = new Point(36, 544),
-                Size = new Size(392, 48),
+                Location = new Point(600, 512),
+                Size = new Size(246, 62),
                 ButtonStyle = TlsButtonStyle.Amber,
-                CornerRadius = 10,
-                Font = new Font("Segoe UI", 12f, FontStyle.Bold)
+                CornerRadius = 7,
+                Font = new Font("Segoe UI", 12.5f, FontStyle.Bold)
             };
             _btnMain.Click += OnMainButtonClick;
             _pageHome.Controls.Add(_btnMain);
 
             _btnUpdates = new TlsButton
             {
-                Text = "Проверить обновления",
-                Location = new Point(440, 544),
-                Size = new Size(216, 48),
+                Text = "Обновления",
+                Location = new Point(856, 512),
+                Size = new Size(132, 62),
                 ButtonStyle = TlsButtonStyle.Ghost,
-                CornerRadius = 10,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
+                CornerRadius = 7,
+                Font = new Font("Segoe UI", 9.0f, FontStyle.Bold)
             };
             _btnUpdates.Click += OnCheckUpdatesClick;
             _pageHome.Controls.Add(_btnUpdates);
@@ -686,11 +945,11 @@ namespace TheLostSoulLauncher
             _btnOpenDirHome = new TlsButton
             {
                 Text = "Папка",
-                Location = new Point(668, 544),
-                Size = new Size(96, 48),
+                Location = new Point(998, 512),
+                Size = new Size(78, 62),
                 ButtonStyle = TlsButtonStyle.Ghost,
-                CornerRadius = 10,
-                Font = new Font("Segoe UI", 9.5f)
+                CornerRadius = 7,
+                Font = new Font("Segoe UI", 9.0f)
             };
             _btnOpenDirHome.Click += OnOpenDirClick;
             _pageHome.Controls.Add(_btnOpenDirHome);
@@ -700,31 +959,40 @@ namespace TheLostSoulLauncher
 
         private Panel BuildSettingsPage()
         {
-            var p = new DoubleBufferedPanel { BackColor = Color.FromArgb(9, 12, 18) };
+            var p = new DoubleBufferedPanel { BackColor = Color.FromArgb(10, 12, 15) };
             p.MouseDown += DragWindow;
             p.Paint += (s, e) =>
             {
-                DrawPageHeader(e.Graphics, "НАСТРОЙКИ ЗАПУСКА", "Папка установки, выделение оперативной памяти и поведение лаунчера");
-                DrawSectionCard(e.Graphics, new Rectangle(36, 108, 728, 120));
-                DrawSectionCard(e.Graphics, new Rectangle(36, 246, 728, 126));
-                DrawSectionCard(e.Graphics, new Rectangle(36, 390, 728, 118));
+                DrawPageHeader(e.Graphics, "НАСТРОЙКИ ЗАПУСКА", "Папка установки, ОЗУ, шаблоны оптимизации под ваше железо и параметры запуска");
+                DrawSectionCard(e.Graphics, new Rectangle(36, 88, 728, 84));
+                DrawSectionCard(e.Graphics, new Rectangle(36, 182, 728, 96));
+                DrawSectionCard(e.Graphics, new Rectangle(36, 288, 728, 198));
+                DrawSectionCard(e.Graphics, new Rectangle(36, 496, 728, 92));
                 DrawControlFrame(e.Graphics, _txtDir);
+
+                // Subtle inner box for preset description & hardware/FPS specs
+                var descBox = new Rectangle(58, 384, 686, 66);
+                using (var dp = UiDraw.RoundedRect(descBox, 8))
+                {
+                    using (var br = new SolidBrush(Color.FromArgb(19, 26, 37))) e.Graphics.FillPath(br, dp);
+                    using (var pen = new Pen(Color.FromArgb(44, 212, 146, 76), 1f)) e.Graphics.DrawPath(pen, dp);
+                }
             };
 
-            p.Controls.Add(MakeFieldLabel("ПАПКА СБОРКИ (ПОДДЕРЖИВАЕТСЯ ЛЮБОЙ ДИСК И КИРИЛЛИЦА)", 58, 126));
-            _txtDir = MakeInput(_cfg.Dir, 58, 158, 502);
+            p.Controls.Add(MakeFieldLabel("ПАПКА СБОРКИ (ПОДДЕРЖИВАЕТСЯ ЛЮБОЙ ДИСК И КИРИЛЛИЦА)", 58, 100));
+            _txtDir = MakeInput(_cfg.Dir, 58, 130, 502);
             _txtDir.TextChanged += (s, e) => { _cfg.Dir = _txtDir.Text.Trim(); RefreshInstallState(); };
             p.Controls.Add(_txtDir);
 
-            _btnBrowse = new TlsButton { Text = "Обзор...", Location = new Point(572, 152), Size = new Size(88, 32), ButtonStyle = TlsButtonStyle.Ghost, CornerRadius = 7, Font = new Font("Segoe UI", 9f) };
+            _btnBrowse = new TlsButton { Text = "Обзор...", Location = new Point(572, 124), Size = new Size(88, 32), ButtonStyle = TlsButtonStyle.Ghost, CornerRadius = 7, Font = new Font("Segoe UI", 9f) };
             _btnBrowse.Click += OnBrowseClick;
             p.Controls.Add(_btnBrowse);
 
-            var btnOpen = new TlsButton { Text = "Открыть", Location = new Point(668, 152), Size = new Size(76, 32), ButtonStyle = TlsButtonStyle.Ghost, CornerRadius = 7, Font = new Font("Segoe UI", 9f) };
+            var btnOpen = new TlsButton { Text = "Открыть", Location = new Point(668, 124), Size = new Size(76, 32), ButtonStyle = TlsButtonStyle.Ghost, CornerRadius = 7, Font = new Font("Segoe UI", 9f) };
             btnOpen.Click += OnOpenDirClick;
             p.Controls.Add(btnOpen);
 
-            p.Controls.Add(MakeFieldLabel("ОПЕРАТИВНАЯ ПАМЯТЬ (НА ПК ОБНАРУЖЕНО " + _totalRamGb + " ГБ)", 58, 266));
+            p.Controls.Add(MakeFieldLabel("ОПЕРАТИВНАЯ ПАМЯТЬ (НА ПК ОБНАРУЖЕНО " + _totalRamGb + " ГБ)", 58, 194));
             int minRam = _totalRamGb <= 4 ? 2 : 4;
             int maxRam = Math.Max(minRam, _totalRamGb - 2);
             int curRam = Math.Max(minRam, Math.Min(maxRam, _cfg.RamGb));
@@ -733,7 +1001,7 @@ namespace TheLostSoulLauncher
             _lblRamVal = new Label
             {
                 Text = curRam + " ГБ / " + _totalRamGb + " ГБ",
-                Location = new Point(584, 263),
+                Location = new Point(584, 191),
                 Size = new Size(160, 22),
                 TextAlign = ContentAlignment.MiddleRight,
                 BackColor = Color.Transparent,
@@ -742,7 +1010,7 @@ namespace TheLostSoulLauncher
             };
             p.Controls.Add(_lblRamVal);
 
-            _trkRam = new TlsRamSlider { Location = new Point(58, 302), Size = new Size(686, 30), Minimum = minRam, Maximum = maxRam, Value = curRam };
+            _trkRam = new TlsRamSlider { Location = new Point(58, 220), Size = new Size(686, 26), Minimum = minRam, Maximum = maxRam, Value = curRam };
             _trkRam.ValueChanged += (s, e) =>
             {
                 _lblRamVal.Text = _trkRam.Value + " ГБ / " + _totalRamGb + " ГБ";
@@ -754,24 +1022,96 @@ namespace TheLostSoulLauncher
 
             p.Controls.Add(new Label
             {
-                Text = "Рекомендуется выделять 6–10 ГБ ОЗУ, оставляя минимум 2 ГБ для системы Windows.",
-                Location = new Point(58, 338),
-                Size = new Size(686, 20),
+                Text = "Рекомендуется выделять 4–6 ГБ для слабых ПК и 6–10 ГБ для средних/мощных, оставляя минимум 2 ГБ системе.",
+                Location = new Point(58, 250),
+                Size = new Size(686, 18),
                 ForeColor = Color.FromArgb(134, 148, 166),
-                Font = new Font("Segoe UI", 8.5f),
+                Font = new Font("Segoe UI", 8.3f),
                 BackColor = Color.Transparent
             });
 
-            p.Controls.Add(MakeFieldLabel("ДОПОЛНИТЕЛЬНЫЕ ПАРАМЕТРЫ", 58, 408));
+            // Card 3: Performance Presets with hardware/FPS & hover descriptions
+            p.Controls.Add(MakeFieldLabel("ШАБЛОН ГРАФИКИ И ОПТИМИЗАЦИИ (НАВЕДИТЕ ДЛЯ ОПИСАНИЯ, НАЖМИТЕ ДЛЯ ПРИМЕНЕНИЯ)", 58, 300));
+            _lblPresetStatus = new Label
+            {
+                Text = "Текущий: " + PerformancePresets.GetShortLabel(_cfg.PerfPreset),
+                Location = new Point(540, 298),
+                Size = new Size(204, 18),
+                TextAlign = ContentAlignment.MiddleRight,
+                BackColor = Color.Transparent,
+                ForeColor = Color.FromArgb(132, 224, 162),
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
+            };
+            p.Controls.Add(_lblPresetStatus);
+
+            var presets = PerformancePresets.All;
+            _presetBtns = new TlsButton[presets.Length];
+            int btnW = 164, btnGap = 10;
+            for (int i = 0; i < presets.Length; i++)
+            {
+                var info = presets[i];
+                bool isSel = string.Equals(_cfg.PerfPreset, info.Id, StringComparison.OrdinalIgnoreCase);
+                var btn = new TlsButton
+                {
+                    Text = info.Title,
+                    SubText = info.Subtitle,
+                    Location = new Point(58 + i * (btnW + btnGap), 324),
+                    Size = new Size(btnW, 50),
+                    ButtonStyle = isSel ? TlsButtonStyle.Amber : TlsButtonStyle.Ghost,
+                    CornerRadius = 8,
+                    Font = new Font("Segoe UI", 9.2f, FontStyle.Bold),
+                    Tag = info.Id
+                };
+                string capturedId = info.Id;
+                btn.Click += (s, e) => OnSelectPresetClick(capturedId);
+                btn.MouseEnter += (s, e) => ShowPresetPreview(capturedId);
+                btn.MouseLeave += (s, e) => ShowPresetPreview(_cfg.PerfPreset);
+                _presetBtns[i] = btn;
+                p.Controls.Add(btn);
+            }
+
+            _lblPresetSpec = new Label
+            {
+                Location = new Point(70, 390),
+                Size = new Size(662, 18),
+                ForeColor = Color.FromArgb(240, 184, 112),
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+                BackColor = Color.FromArgb(19, 26, 37)
+            };
+            p.Controls.Add(_lblPresetSpec);
+
+            _lblPresetDesc = new Label
+            {
+                Location = new Point(70, 410),
+                Size = new Size(662, 36),
+                ForeColor = Color.FromArgb(196, 208, 224),
+                Font = new Font("Segoe UI", 8.4f),
+                BackColor = Color.FromArgb(19, 26, 37)
+            };
+            p.Controls.Add(_lblPresetDesc);
+            ShowPresetPreview(_cfg.PerfPreset);
+
+            p.Controls.Add(new Label
+            {
+                Text = "Управление, громкость, язык, сервер и скин не сбрасываются. Полноэкранный режим лаунчера: кнопка □ или F11.",
+                Location = new Point(58, 458),
+                Size = new Size(686, 18),
+                ForeColor = Color.FromArgb(134, 148, 166),
+                Font = new Font("Segoe UI", 8.1f),
+                BackColor = Color.Transparent
+            });
+
+            // Card 4: Extra options
+            p.Controls.Add(MakeFieldLabel("ДОПОЛНИТЕЛЬНЫЕ ПАРАМЕТРЫ", 58, 506));
             _chkWorld = new CheckBox
             {
                 Text = "Скачивать авторскую карту мира (World part 1–3, ~4 ГБ) при установке и обновлении",
                 Checked = _cfg.DownloadWorld,
-                Location = new Point(58, 438),
+                Location = new Point(58, 530),
                 AutoSize = true,
                 BackColor = Color.Transparent,
                 ForeColor = Color.FromArgb(204, 214, 226),
-                Font = new Font("Segoe UI", 9.3f)
+                Font = new Font("Segoe UI", 9.1f)
             };
             _chkWorld.CheckedChanged += (s, e) => { _cfg.DownloadWorld = _chkWorld.Checked; _cfg.Save(); };
             p.Controls.Add(_chkWorld);
@@ -780,11 +1120,11 @@ namespace TheLostSoulLauncher
             {
                 Text = "Автоматически закрывать лаунчер после запуска Minecraft",
                 Checked = _cfg.CloseOnLaunch,
-                Location = new Point(58, 468),
+                Location = new Point(58, 556),
                 AutoSize = true,
                 BackColor = Color.Transparent,
                 ForeColor = Color.FromArgb(204, 214, 226),
-                Font = new Font("Segoe UI", 9.3f)
+                Font = new Font("Segoe UI", 9.1f)
             };
             _chkClose.CheckedChanged += (s, e) => { _cfg.CloseOnLaunch = _chkClose.Checked; _cfg.Save(); };
             p.Controls.Add(_chkClose);
@@ -792,9 +1132,71 @@ namespace TheLostSoulLauncher
             return p;
         }
 
+        private void ShowPresetPreview(string presetId)
+        {
+            if (_lblPresetSpec == null || _lblPresetDesc == null) return;
+            if (string.IsNullOrEmpty(presetId) || string.Equals(presetId, "custom", StringComparison.OrdinalIgnoreCase))
+            {
+                _lblPresetSpec.Text = "Режим «Свой» — используются ваши текущие настройки игры";
+                _lblPresetDesc.Text = "Наведите на любой шаблон выше, чтобы увидеть рекомендуемое железо, ожидаемый FPS и список изменений. Нажмите, чтобы применить.";
+                return;
+            }
+            var info = PerformancePresets.GetById(presetId);
+            _lblPresetSpec.Text = info.Title + "  •  " + info.ExpectedFps + "  •  Железо: " + info.Hardware;
+            _lblPresetDesc.Text = info.Description;
+        }
+
+        private void OnSelectPresetClick(string presetId)
+        {
+            var info = PerformancePresets.GetById(presetId);
+            _cfg.PerfPreset = info.Id;
+
+            int minRam = _trkRam.Minimum;
+            int maxRam = _trkRam.Maximum;
+            int recRam = Math.Max(minRam, Math.Min(maxRam, info.RecommendedRamGb));
+            if (info.Id == "potato" && _cfg.RamGb > 6)
+                _trkRam.Value = recRam;
+            else if (_cfg.RamGb < recRam)
+                _trkRam.Value = recRam;
+
+            _cfg.Save();
+
+            if (_presetBtns != null)
+            {
+                foreach (var b in _presetBtns)
+                {
+                    bool active = string.Equals(Convert.ToString(b.Tag), info.Id, StringComparison.OrdinalIgnoreCase);
+                    b.ButtonStyle = active ? TlsButtonStyle.Amber : TlsButtonStyle.Ghost;
+                    b.Invalidate();
+                }
+            }
+            ShowPresetPreview(info.Id);
+
+            try
+            {
+                string msg = PerformancePresets.ApplyPreset(_cfg.Dir, info.Id, Log);
+                if (_lblPresetStatus != null)
+                {
+                    _lblPresetStatus.Text = "✓ " + info.Title + " применён";
+                    _lblPresetStatus.ForeColor = Color.FromArgb(132, 224, 162);
+                }
+                _lblStatus.Text = msg;
+            }
+            catch (Exception ex)
+            {
+                Log("Ошибка применения шаблона: " + ex.Message);
+                if (_lblPresetStatus != null)
+                {
+                    _lblPresetStatus.Text = "Ошибка применения";
+                    _lblPresetStatus.ForeColor = Color.FromArgb(242, 134, 126);
+                }
+            }
+            RefreshAccountLabels();
+        }
+
         private Panel BuildAccountPage()
         {
-            var p = new DoubleBufferedPanel { BackColor = Color.FromArgb(9, 12, 18) };
+            var p = new DoubleBufferedPanel { BackColor = Color.FromArgb(10, 12, 15) };
             p.MouseDown += DragWindow;
             p.Paint += (s, e) =>
             {
@@ -991,7 +1393,7 @@ namespace TheLostSoulLauncher
 
         private Panel BuildLicensePage()
         {
-            var p = new DoubleBufferedPanel { BackColor = Color.FromArgb(9, 12, 18) };
+            var p = new DoubleBufferedPanel { BackColor = Color.FromArgb(10, 12, 15) };
             p.MouseDown += DragWindow;
             p.Paint += (s, e) =>
             {
@@ -1058,37 +1460,6 @@ namespace TheLostSoulLauncher
             return p;
         }
 
-        private Panel BuildConsolePage()
-        {
-            var p = new DoubleBufferedPanel { BackColor = Color.FromArgb(9, 12, 18) };
-            p.MouseDown += DragWindow;
-            p.Paint += (s, e) => DrawPageHeader(e.Graphics, "КОНСОЛЬ ЛАУНЧЕРА", "Журнал проверок, загрузки сборки, Java 21 и запуска игры");
-
-            _txtLog = new TextBox
-            {
-                Location = new Point(36, 108),
-                Size = new Size(728, 434),
-                Multiline = true,
-                ReadOnly = true,
-                ScrollBars = ScrollBars.Vertical,
-                BackColor = Color.FromArgb(13, 17, 25),
-                ForeColor = Color.FromArgb(178, 192, 208),
-                BorderStyle = BorderStyle.FixedSingle,
-                Font = new Font("Consolas", 8.8f)
-            };
-            p.Controls.Add(_txtLog);
-
-            var btnCopy = new TlsButton { Text = "Копировать лог", Location = new Point(36, 556), Size = new Size(164, 36), ButtonStyle = TlsButtonStyle.Ghost, CornerRadius = 8, Font = new Font("Segoe UI", 9f) };
-            btnCopy.Click += (s, e) => { try { if (!string.IsNullOrEmpty(_txtLog.Text)) Clipboard.SetText(_txtLog.Text); } catch { } };
-            p.Controls.Add(btnCopy);
-
-            var btnClear = new TlsButton { Text = "Очистить", Location = new Point(212, 556), Size = new Size(124, 36), ButtonStyle = TlsButtonStyle.Ghost, CornerRadius = 8, Font = new Font("Segoe UI", 9f) };
-            btnClear.Click += (s, e) => _txtLog.Clear();
-            p.Controls.Add(btnClear);
-
-            return p;
-        }
-
         private void SwitchPage(int idx)
         {
             _activePage = idx;
@@ -1098,6 +1469,9 @@ namespace TheLostSoulLauncher
                 _navBtns[i].ButtonStyle = (i == idx) ? TlsButtonStyle.NavActive : TlsButtonStyle.NavItem;
                 _navBtns[i].Invalidate();
             }
+            if (idx == 4) RefreshToolsData();
+            if (idx == 5) OnTerminalTimerTick();
+            Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -1106,33 +1480,58 @@ namespace TheLostSoulLauncher
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            // Left sidebar background
-            using (var br = new SolidBrush(Color.FromArgb(12, 16, 23)))
-                g.FillRectangle(br, 0, 0, SidebarW, Height);
-            using (var pen = new Pen(Color.FromArgb(30, 188, 206, 226), 1f))
-                g.DrawLine(pen, SidebarW - 1, 0, SidebarW - 1, Height);
+            // Main obsidian canvas with subtle tactical grid dots for subpages
+            using (var bg = new SolidBrush(Color.FromArgb(10, 12, 15)))
+                g.FillRectangle(bg, 0, 0, Width, Height);
 
-            // Top brand in sidebar
+            if (_activePage != 0)
+            {
+                using (var dotBr = new SolidBrush(Color.FromArgb(20, 196, 206, 218)))
+                {
+                    for (int gx = 24; gx < Width; gx += 32)
+                        for (int gy = TopBarH + 20; gy < Height; gy += 32)
+                            g.FillRectangle(dotBr, gx, gy, 1, 1);
+                }
+            }
+
+            // Top Tactical Command Bar (y = 0..TopBarH)
+            using (var topGrad = new LinearGradientBrush(new Rectangle(0, 0, Width, TopBarH),
+                Color.FromArgb(17, 20, 25), Color.FromArgb(11, 13, 17), LinearGradientMode.Vertical))
+                g.FillRectangle(topGrad, 0, 0, Width, TopBarH);
+
+            // Top bar bottom hairline + glowing amber accent under brand
+            using (var penLine = new Pen(Color.FromArgb(38, 196, 206, 218), 1f))
+                g.DrawLine(penLine, 0, TopBarH - 1, Width, TopBarH - 1);
+            using (var penBrand = new Pen(Color.FromArgb(220, 236, 160, 66), 2f))
+                g.DrawLine(penBrand, 0, TopBarH - 2, 204, TopBarH - 2);
+
+            // Top-left brand emblem
             if (_iconImage != null)
-                g.DrawImage(_iconImage, new Rectangle(18, 22, 30, 30));
-            using (var fBrand = new Font("Segoe UI", 10.5f, FontStyle.Bold))
-            using (var fSub = new Font("Segoe UI", 7.6f))
+                g.DrawImage(_iconImage, new Rectangle(16, 14, 28, 28));
+            using (var fBrand = new Font("Segoe UI", 9.8f, FontStyle.Bold))
+            using (var fSub = new Font("Consolas", 7.2f, FontStyle.Bold))
             {
-                g.DrawString("THE LOST SOUL", fBrand, Brushes.WhiteSmoke, 56, 20);
-                using (var br = new SolidBrush(Color.FromArgb(132, 148, 166)))
-                    g.DrawString("SOULBLOCK STUDIO • v3.1", fSub, br, 57, 39);
+                g.DrawString("THE LOST SOUL", fBrand, Brushes.WhiteSmoke, 50, 11);
+                using (var br = new SolidBrush(Color.FromArgb(228, 164, 78)))
+                    g.DrawString("ZONE CLIENT // v4.0", fSub, br, 51, 31);
             }
 
-            // Profile card frame at bottom of sidebar
-            var profRect = new Rectangle(16, 476, SidebarW - 32, 66);
-            using (var p = UiDraw.RoundedRect(profRect, 10))
-            {
-                using (var br = new SolidBrush(Color.FromArgb(18, 24, 34))) g.FillPath(br, p);
-                using (var pen = new Pen(Color.FromArgb(36, 188, 206, 226), 1f)) g.DrawPath(pen, p);
-            }
+            // Vertical divider between brand and nav tabs
+            using (var divPen = new Pen(Color.FromArgb(36, 196, 206, 218), 1f))
+                g.DrawLine(divPen, 204, 12, 204, TopBarH - 12);
 
-            // Outer 1px border
-            using (var border = new Pen(Color.FromArgb(48, 188, 206, 226), 1f))
+            // Top-right compact profile pill
+            var profRect = new Rectangle(Width - 318, 9, 124, 38);
+            using (var p = UiDraw.ChamferRect(profRect, 5))
+            {
+                using (var br = new SolidBrush(Color.FromArgb(18, 21, 26))) g.FillPath(br, p);
+                using (var pen = new Pen(Color.FromArgb(46, 196, 206, 218), 1f)) g.DrawPath(pen, p);
+            }
+            using (var acc = new SolidBrush(Color.FromArgb(236, 160, 66)))
+                g.FillRectangle(acc, profRect.X, profRect.Y + 7, 2, profRect.Height - 14);
+
+            // Outer 1px tactical frame
+            using (var border = new Pen(Color.FromArgb(52, 196, 206, 218), 1f))
                 g.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
         }
 
@@ -1140,21 +1539,29 @@ namespace TheLostSoulLauncher
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            using (var f1 = new Font("Segoe UI", 15f, FontStyle.Bold))
-            using (var f2 = new Font("Segoe UI", 9.2f))
+            using (var accent = new SolidBrush(Color.FromArgb(236, 160, 66)))
+                g.FillRectangle(accent, 36, 26, 4, 46);
+            using (var f1 = new Font("Segoe UI", 14.5f, FontStyle.Bold))
+            using (var f2 = new Font("Segoe UI", 8.8f))
             {
-                g.DrawString(title, f1, Brushes.WhiteSmoke, 36, 30);
-                using (var br = new SolidBrush(Color.FromArgb(142, 158, 176)))
-                    g.DrawString(subtitle, f2, br, 38, 62);
+                g.DrawString(title, f1, Brushes.WhiteSmoke, 48, 22);
+                using (var br = new SolidBrush(Color.FromArgb(142, 154, 168)))
+                    g.DrawString(subtitle, f2, br, 49, 52);
             }
+            using (var line = new Pen(Color.FromArgb(34, 196, 206, 218), 1f))
+                g.DrawLine(line, 36, 78, 764, 78);
         }
 
         private void DrawSectionCard(Graphics g, Rectangle r)
         {
-            using (var p = UiDraw.RoundedRect(r, 12))
+            using (var p = UiDraw.ChamferRect(r, 9))
             {
-                using (var br = new SolidBrush(Color.FromArgb(14, 19, 28))) g.FillPath(br, p);
-                using (var pen = new Pen(Color.FromArgb(34, 188, 206, 226), 1f)) g.DrawPath(pen, p);
+                using (var br = new SolidBrush(Color.FromArgb(16, 19, 24))) g.FillPath(br, p);
+                using (var pen = new Pen(Color.FromArgb(40, 196, 206, 218), 1f)) g.DrawPath(pen, p);
+            }
+            using (var tick = new Pen(Color.FromArgb(150, 236, 160, 66), 1.5f))
+            {
+                g.DrawLine(tick, r.X + 10, r.Y, r.X + 34, r.Y);
             }
         }
 
@@ -1162,10 +1569,10 @@ namespace TheLostSoulLauncher
         {
             if (ctrl == null) return;
             var r = new Rectangle(ctrl.Left - 8, ctrl.Top - 6, ctrl.Width + 16, ctrl.Height + 12);
-            using (var p = UiDraw.RoundedRect(r, 7))
+            using (var p = UiDraw.ChamferRect(r, 5))
             {
-                using (var br = new SolidBrush(Color.FromArgb(20, 27, 38))) g.FillPath(br, p);
-                using (var pen = new Pen(Color.FromArgb(48, 188, 206, 226), 1f)) g.DrawPath(pen, p);
+                using (var br = new SolidBrush(Color.FromArgb(22, 26, 32))) g.FillPath(br, p);
+                using (var pen = new Pen(Color.FromArgb(56, 196, 206, 218), 1f)) g.DrawPath(pen, p);
             }
         }
 
@@ -1201,7 +1608,7 @@ namespace TheLostSoulLauncher
                 Text = text,
                 Location = new Point(x + 8, y),
                 Width = width - 16,
-                BackColor = Color.FromArgb(20, 27, 38),
+                BackColor = Color.FromArgb(22, 26, 32),
                 ForeColor = Color.FromArgb(238, 242, 248),
                 BorderStyle = BorderStyle.None,
                 Font = new Font("Segoe UI", 9.8f)
@@ -1210,9 +1617,7 @@ namespace TheLostSoulLauncher
 
         private void Log(string msg)
         {
-            if (InvokeRequired) { BeginInvoke(new Action<string>(Log), msg); return; }
-            if (_txtLog != null)
-                _txtLog.AppendText("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + msg + Environment.NewLine);
+            AppendTerminalLine("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + msg, false);
         }
 
         private void SetStatus(string text, int pct)
@@ -1229,7 +1634,8 @@ namespace TheLostSoulLauncher
             _lblSideUser.Text = _cfg.Nick + (isEly ? " (Ely.by)" : "");
             _lblChipAcc.Text = tag;
             _lblChipAcc.ForeColor = isEly ? Color.FromArgb(132, 224, 162) : Color.FromArgb(232, 238, 244);
-            _lblChipRam.Text = _cfg.RamGb + " ГБ / " + _totalRamGb + " ГБ ПК";
+            string presetTag = PerformancePresets.GetShortLabel(_cfg.PerfPreset);
+            _lblChipRam.Text = _cfg.RamGb + " ГБ • " + presetTag;
             if (_lblAccStatus != null)
             {
                 _lblAccStatus.Text = "Активный профиль: " + tag;
