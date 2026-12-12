@@ -655,7 +655,7 @@ namespace TheLostSoulLauncher
                 var lblFile = new Label
                 {
                     Text = string.IsNullOrWhiteSpace(_cfg.CustomBgPath)
-                        ? "Фон: Стандартный (Зона)"
+                        ? "Фон: Стандартный (Бункер)"
                         : ("Фон: " + Path.GetFileName(_cfg.CustomBgPath)),
                     Location = new Point(20, 42),
                     Size = new Size(380, 18),
@@ -705,7 +705,7 @@ namespace TheLostSoulLauncher
                     _cfg.CustomBgPath = "";
                     _cfg.Save();
                     ReloadCustomWallpaper();
-                    lblFile.Text = "Фон: Стандартный (Зона)";
+                    lblFile.Text = "Фон: Стандартный (Бункер)";
                 };
                 dlg.Controls.Add(btnReset);
 
