@@ -22,8 +22,8 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("Official Launcher for The Lost Soul Minecraft 1.21.1 NeoForge Modpack")]
 [assembly: AssemblyCompany("SoulBlock Studio")]
 [assembly: AssemblyProduct("The Lost Soul")]
-[assembly: AssemblyVersion("3.0.0.0")]
-[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyVersion("4.0.0.0")]
+[assembly: AssemblyFileVersion("4.0.0.0")]
 
 namespace TheLostSoulLauncher
 {
