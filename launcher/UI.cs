@@ -765,7 +765,7 @@ namespace TheLostSoulLauncher
             UpdateResponsiveLayout();
 
             RefreshAccountLabels();
-            Log("The Lost Soul Launcher v4.0 (Zone Command OS) запущен. F11 — полноэкранный режим.");
+            Log("The Lost Soul Launcher v4.0 (TLS Command OS) запущен. F11 — полноэкранный режим.");
         }
 
         private Panel BuildHomePage()
@@ -1513,7 +1513,7 @@ namespace TheLostSoulLauncher
             {
                 g.DrawString("THE LOST SOUL", fBrand, Brushes.WhiteSmoke, 50, 11);
                 using (var br = new SolidBrush(Color.FromArgb(228, 164, 78)))
-                    g.DrawString("ZONE CLIENT // v4.0", fSub, br, 51, 31);
+                    g.DrawString("SOULBLOCK STUDIO • v4.0", fSub, br, 51, 31);
             }
 
             // Vertical divider between brand and nav tabs
