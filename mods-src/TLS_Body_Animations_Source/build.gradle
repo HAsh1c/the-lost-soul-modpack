@@ -1,0 +1,68 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = mod_id }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.gametest)
+    mods {
+        tls_body_animations { sourceSet sourceSets.main }
+        tls_body_animations_test { sourceSet sourceSets.gametest }
+    }
+    // "gradlew runGameTestServer -Prun_dir=...": server-side checks; other mods are taken from <run_dir>/mods
+    runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file(project.findProperty('run_dir') ?: 'run')
+            loadedMods = [mods.tls_body_animations, mods.tls_body_animations_test]
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'tls_body_animations_test'
+        }
+        // "gradlew runClient -Prun_dir=... -Pshots=name:view:pitch:tick,...": plays clips in a flat test world and saves screenshots
+        client {
+            client()
+            gameDirectory = file(project.findProperty('run_dir') ?: 'run')
+            loadedMods = [mods.tls_body_animations, mods.tls_body_animations_test]
+            systemProperty 'tls.shots', project.findProperty('shots') ?: ''
+            programArguments.addAll '--width', '640', '--height', '360', '--username', 'Tester'
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Optional integrations are compiled against the jars of the modpack and never bundled.
+def modsDir = file(project.findProperty('mods_dir') ?: '../mods')
+
+dependencies {
+    ['player-animation-lib-forge', 'firstaid', 'firstperson-neoforge', 'ParCool', 'tacz-neoforge', 'ThirstWasTaken'].each { name ->
+        compileOnly fileTree(dir: modsDir, include: name + '-*.jar')
+        gametestCompileOnly fileTree(dir: modsDir, include: name + '-*.jar')
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(version: project.version)
+    }
+}

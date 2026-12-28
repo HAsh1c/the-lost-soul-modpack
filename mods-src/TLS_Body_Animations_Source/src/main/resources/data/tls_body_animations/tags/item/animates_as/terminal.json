@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "superbwarfare:tactical_terminal",
+      "required": false
+    },
+    {
+      "id": "superbwarfare:monitor",
+      "required": false
+    },
+    {
+      "id": "tls_expansion:stash_pda",
+      "required": false
+    }
+  ]
+}

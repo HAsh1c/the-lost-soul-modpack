@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "simpleradio:transceiver",
+      "required": false
+    },
+    {
+      "id": "simpleradio:walkie_talkie",
+      "required": false
+    },
+    {
+      "id": "simpleradio:spuddie_talkie",
+      "required": false
+    }
+  ]
+}

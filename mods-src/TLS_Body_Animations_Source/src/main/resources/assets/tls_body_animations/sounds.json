@@ -1,0 +1,462 @@
+{
+  "bandage_tear": {
+    "subtitle": "subtitles.tls_body_animations.bandage_tear",
+    "sounds": [
+      {
+        "name": "minecraft:mob/sheep/shear",
+        "pitch": 0.9,
+        "volume": 0.6
+      }
+    ]
+  },
+  "bandage_wrap": {
+    "subtitle": "subtitles.tls_body_animations.bandage_wrap",
+    "sounds": [
+      {
+        "name": "minecraft:dig/cloth1",
+        "pitch": 1.2,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:dig/cloth2",
+        "pitch": 1.2,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:dig/cloth3",
+        "pitch": 1.2,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:dig/cloth4",
+        "pitch": 1.2,
+        "volume": 0.5
+      }
+    ]
+  },
+  "bite": {
+    "subtitle": "subtitles.tls_body_animations.bite",
+    "sounds": [
+      {
+        "name": "minecraft:random/eat1",
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:random/eat2",
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:random/eat3",
+        "volume": 0.5
+      }
+    ]
+  },
+  "boot_scrape": {
+    "subtitle": "subtitles.tls_body_animations.boot_scrape",
+    "sounds": [
+      {
+        "name": "minecraft:item/brush/brushing_gravel1",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/brush/brushing_gravel2",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/brush/brushing_gravel3",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/brush/brushing_gravel4",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "buckle": {
+    "subtitle": "subtitles.tls_body_animations.buckle",
+    "sounds": [
+      {
+        "name": "minecraft:item/armor/equip_chain1",
+        "pitch": 1.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain2",
+        "pitch": 1.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain3",
+        "pitch": 1.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain4",
+        "pitch": 1.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain5",
+        "pitch": 1.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain6",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "cap_pop": {
+    "subtitle": "subtitles.tls_body_animations.cap_pop",
+    "sounds": [
+      {
+        "name": "minecraft:random/wood_click",
+        "pitch": 1.5,
+        "volume": 0.6
+      }
+    ]
+  },
+  "cloth_rustle": {
+    "subtitle": "subtitles.tls_body_animations.cloth_rustle",
+    "sounds": [
+      {
+        "name": "minecraft:step/cloth1",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:step/cloth2",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:step/cloth3",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:step/cloth4",
+        "volume": 0.6
+      }
+    ]
+  },
+  "exhale": {
+    "subtitle": "subtitles.tls_body_animations.exhale",
+    "sounds": [
+      {
+        "name": "minecraft:random/breath",
+        "pitch": 0.75,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:random/breath",
+        "pitch": 0.82,
+        "volume": 0.7
+      }
+    ]
+  },
+  "injector_click": {
+    "subtitle": "subtitles.tls_body_animations.injector_click",
+    "sounds": [
+      {
+        "name": "minecraft:random/click",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "injector_hiss": {
+    "subtitle": "subtitles.tls_body_animations.injector_hiss",
+    "sounds": [
+      {
+        "name": "minecraft:random/fizz",
+        "pitch": 1.7,
+        "volume": 0.25
+      }
+    ]
+  },
+  "landing_thud": {
+    "subtitle": "subtitles.tls_body_animations.landing_thud",
+    "sounds": [
+      {
+        "name": "minecraft:damage/fallbig",
+        "volume": 0.8
+      }
+    ]
+  },
+  "loot_rustle": {
+    "subtitle": "subtitles.tls_body_animations.loot_rustle",
+    "sounds": [
+      {
+        "name": "minecraft:item/bundle/insert1",
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/bundle/insert2",
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/bundle/insert3",
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/bundle/remove_one1",
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/bundle/remove_one2",
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/bundle/remove_one3",
+        "volume": 0.8
+      }
+    ]
+  },
+  "pain_gasp": {
+    "subtitle": "subtitles.tls_body_animations.pain_gasp",
+    "sounds": [
+      {
+        "name": "minecraft:random/breath",
+        "pitch": 1.35,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:random/breath",
+        "pitch": 1.2,
+        "volume": 0.9
+      }
+    ]
+  },
+  "radio_click": {
+    "subtitle": "subtitles.tls_body_animations.radio_click",
+    "sounds": [
+      {
+        "name": "minecraft:random/click",
+        "pitch": 1.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "ratchet": {
+    "subtitle": "subtitles.tls_body_animations.ratchet",
+    "sounds": [
+      {
+        "name": "minecraft:item/crossbow/loading_middle1",
+        "pitch": 1.3,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/crossbow/loading_middle2",
+        "pitch": 1.3,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/crossbow/loading_middle3",
+        "pitch": 1.3,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/crossbow/loading_middle4",
+        "pitch": 1.3,
+        "volume": 0.6
+      }
+    ]
+  },
+  "sip": {
+    "subtitle": "subtitles.tls_body_animations.sip",
+    "sounds": [
+      {
+        "name": "minecraft:random/drink",
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:random/drink",
+        "pitch": 0.92,
+        "volume": 0.5
+      }
+    ]
+  },
+  "splint_creak": {
+    "subtitle": "subtitles.tls_body_animations.splint_creak",
+    "sounds": [
+      {
+        "name": "minecraft:mob/horse/leather",
+        "pitch": 0.85,
+        "volume": 0.7
+      }
+    ]
+  },
+  "splint_place": {
+    "subtitle": "subtitles.tls_body_animations.splint_place",
+    "sounds": [
+      {
+        "name": "minecraft:item/armor/equip_leather1",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather2",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather3",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather4",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather5",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather6",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "strap_slide": {
+    "subtitle": "subtitles.tls_body_animations.strap_slide",
+    "sounds": [
+      {
+        "name": "minecraft:item/armor/equip_generic1",
+        "pitch": 1.2,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/armor/equip_generic2",
+        "pitch": 1.2,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/armor/equip_generic3",
+        "pitch": 1.2,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/armor/equip_generic4",
+        "pitch": 1.2,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/armor/equip_generic5",
+        "pitch": 1.2,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/armor/equip_generic6",
+        "pitch": 1.2,
+        "volume": 0.6
+      }
+    ]
+  },
+  "strap_tighten": {
+    "subtitle": "subtitles.tls_body_animations.strap_tighten",
+    "sounds": [
+      {
+        "name": "minecraft:item/armor/equip_leather1",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather2",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather3",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather4",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather5",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather6",
+        "pitch": 0.85,
+        "volume": 0.8
+      }
+    ]
+  },
+  "suture_pierce": {
+    "subtitle": "subtitles.tls_body_animations.suture_pierce",
+    "sounds": [
+      {
+        "name": "minecraft:entity/leashknot/place1",
+        "pitch": 1.5,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:entity/leashknot/place2",
+        "pitch": 1.5,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:entity/leashknot/place3",
+        "pitch": 1.5,
+        "volume": 0.6
+      }
+    ]
+  },
+  "thread_knot": {
+    "subtitle": "subtitles.tls_body_animations.thread_knot",
+    "sounds": [
+      {
+        "name": "minecraft:entity/leashknot/break1",
+        "pitch": 1.6,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:entity/leashknot/break2",
+        "pitch": 1.6,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:entity/leashknot/break3",
+        "pitch": 1.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "thread_pull": {
+    "subtitle": "subtitles.tls_body_animations.thread_pull",
+    "sounds": [
+      {
+        "name": "minecraft:item/brush/brushing_generic1",
+        "pitch": 1.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item/brush/brushing_generic2",
+        "pitch": 1.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item/brush/brushing_generic3",
+        "pitch": 1.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item/brush/brushing_generic4",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  }
+}

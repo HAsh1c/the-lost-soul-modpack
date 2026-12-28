@@ -1,0 +1,9 @@
+{
+  "values": [
+    "tls_body_animations:suture_kit",
+    {
+      "id": "superbwarfare:medical_kit",
+      "required": false
+    }
+  ]
+}

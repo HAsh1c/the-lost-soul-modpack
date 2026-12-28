@@ -1,0 +1,13 @@
+{
+  "values": [
+    "tls_body_animations:autoinjector",
+    {
+      "id": "firstaid:morphine_injector",
+      "required": false
+    },
+    {
+      "id": "firstaid:adrenaline_injector",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "values": [
+    "tls_body_animations:tactical_bandage",
+    {
+      "id": "firstaid:bandage",
+      "required": false
+    },
+    {
+      "id": "firstaid:plaster",
+      "required": false
+    },
+    {
+      "id": "tls_winter_survival:field_bandage",
+      "required": false
+    }
+  ]
+}

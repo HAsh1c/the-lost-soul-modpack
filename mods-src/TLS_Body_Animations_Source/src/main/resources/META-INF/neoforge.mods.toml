@@ -1,0 +1,73 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "tls_body_animations"
+version = "${version}"
+displayName = "TLS Body Animations"
+authors = "The Lost Soul"
+description = '''Procedurally choreographed body animations for Silent Bearing: treatment, wounds, movement, survival and hit reactions.'''
+
+[[dependencies.tls_body_animations]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.tls_body_animations]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.tls_body_animations]]
+modId = "playeranimator"
+type = "required"
+versionRange = "[2.0.1,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.tls_body_animations]]
+modId = "firstaid"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tls_body_animations]]
+modId = "thirst"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tls_body_animations]]
+modId = "tacz"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tls_body_animations]]
+modId = "parcool"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tls_body_animations]]
+modId = "firstperson"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.tls_body_animations]]
+modId = "tls_magazines"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

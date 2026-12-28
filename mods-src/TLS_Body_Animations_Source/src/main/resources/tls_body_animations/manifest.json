@@ -1,0 +1,1449 @@
+{
+ "version": 1,
+ "animations": {
+  "med_suture_arm_left": {
+   "ticks": 114,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 46,
+   "slow": 0.35,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     18,
+     "suture_pierce",
+     0.45,
+     1.15
+    ],
+    [
+     20,
+     "pain_gasp",
+     0.5,
+     0.95
+    ],
+    [
+     22,
+     "thread_pull",
+     0.4,
+     1.0
+    ],
+    [
+     38,
+     "thread_knot",
+     0.35,
+     1.2
+    ],
+    [
+     48,
+     "suture_pierce",
+     0.45,
+     1.2
+    ],
+    [
+     52,
+     "thread_pull",
+     0.4,
+     1.06
+    ],
+    [
+     68,
+     "thread_knot",
+     0.35,
+     1.2
+    ],
+    [
+     78,
+     "suture_pierce",
+     0.45,
+     1.25
+    ],
+    [
+     80,
+     "pain_gasp",
+     0.5,
+     1.05
+    ],
+    [
+     82,
+     "thread_pull",
+     0.4,
+     1.12
+    ],
+    [
+     98,
+     "thread_knot",
+     0.35,
+     1.2
+    ],
+    [
+     103,
+     "exhale",
+     0.45,
+     0.95
+    ]
+   ],
+   "prop_r": "suture_kit"
+  },
+  "med_suture_arm_right": {
+   "ticks": 114,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 46,
+   "slow": 0.35,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     18,
+     "suture_pierce",
+     0.45,
+     1.15
+    ],
+    [
+     20,
+     "pain_gasp",
+     0.5,
+     0.95
+    ],
+    [
+     22,
+     "thread_pull",
+     0.4,
+     1.0
+    ],
+    [
+     38,
+     "thread_knot",
+     0.35,
+     1.2
+    ],
+    [
+     48,
+     "suture_pierce",
+     0.45,
+     1.2
+    ],
+    [
+     52,
+     "thread_pull",
+     0.4,
+     1.06
+    ],
+    [
+     68,
+     "thread_knot",
+     0.35,
+     1.2
+    ],
+    [
+     78,
+     "suture_pierce",
+     0.45,
+     1.25
+    ],
+    [
+     80,
+     "pain_gasp",
+     0.5,
+     1.05
+    ],
+    [
+     82,
+     "thread_pull",
+     0.4,
+     1.12
+    ],
+    [
+     98,
+     "thread_knot",
+     0.35,
+     1.2
+    ],
+    [
+     103,
+     "exhale",
+     0.45,
+     0.95
+    ]
+   ],
+   "prop_l": "suture_kit"
+  },
+  "med_suture_leg": {
+   "ticks": 124,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 64,
+   "slow": 0.85,
+   "full_body": true,
+   "additive": [],
+   "sounds": [
+    [
+     14,
+     "cloth_rustle",
+     0.5,
+     0.9
+    ],
+    [
+     32,
+     "suture_pierce",
+     0.45,
+     1.1
+    ],
+    [
+     34,
+     "pain_gasp",
+     0.55,
+     0.9
+    ],
+    [
+     35,
+     "thread_pull",
+     0.4,
+     0.95
+    ],
+    [
+     49,
+     "thread_knot",
+     0.35,
+     1.15
+    ],
+    [
+     59,
+     "suture_pierce",
+     0.45,
+     1.1500000000000001
+    ],
+    [
+     62,
+     "thread_pull",
+     0.4,
+     1.01
+    ],
+    [
+     76,
+     "thread_knot",
+     0.35,
+     1.15
+    ],
+    [
+     86,
+     "suture_pierce",
+     0.45,
+     1.2000000000000002
+    ],
+    [
+     88,
+     "pain_gasp",
+     0.55,
+     1.0
+    ],
+    [
+     89,
+     "thread_pull",
+     0.4,
+     1.0699999999999998
+    ],
+    [
+     103,
+     "thread_knot",
+     0.35,
+     1.15
+    ],
+    [
+     107,
+     "exhale",
+     0.5,
+     0.9
+    ]
+   ],
+   "prop_r": "suture_kit"
+  },
+  "med_suture_torso": {
+   "ticks": 112,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 56,
+   "slow": 0.45,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     6,
+     "cloth_rustle",
+     0.45,
+     1.0
+    ],
+    [
+     19,
+     "suture_pierce",
+     0.45,
+     1.05
+    ],
+    [
+     21,
+     "pain_gasp",
+     0.55,
+     0.88
+    ],
+    [
+     23,
+     "thread_pull",
+     0.4,
+     0.98
+    ],
+    [
+     38,
+     "thread_knot",
+     0.35,
+     1.2
+    ],
+    [
+     48,
+     "suture_pierce",
+     0.45,
+     1.1
+    ],
+    [
+     50,
+     "pain_gasp",
+     0.55,
+     0.93
+    ],
+    [
+     52,
+     "thread_pull",
+     0.4,
+     1.03
+    ],
+    [
+     67,
+     "thread_knot",
+     0.35,
+     1.2
+    ],
+    [
+     77,
+     "suture_pierce",
+     0.45,
+     1.1500000000000001
+    ],
+    [
+     79,
+     "pain_gasp",
+     0.55,
+     0.98
+    ],
+    [
+     81,
+     "thread_pull",
+     0.4,
+     1.08
+    ],
+    [
+     96,
+     "thread_knot",
+     0.35,
+     1.2
+    ],
+    [
+     100,
+     "exhale",
+     0.5,
+     0.9
+    ]
+   ],
+   "prop_r": "suture_kit"
+  },
+  "med_bandage_arm_left": {
+   "ticks": 88,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 46,
+   "slow": 0.25,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     5,
+     "bandage_tear",
+     0.45,
+     1.05
+    ],
+    [
+     16,
+     "bandage_wrap",
+     0.5,
+     0.92
+    ],
+    [
+     29,
+     "bandage_wrap",
+     0.5,
+     0.99
+    ],
+    [
+     42,
+     "bandage_wrap",
+     0.5,
+     1.06
+    ],
+    [
+     55,
+     "bandage_wrap",
+     0.5,
+     1.1300000000000001
+    ],
+    [
+     66,
+     "strap_tighten",
+     0.45,
+     1.15
+    ],
+    [
+     75,
+     "cloth_rustle",
+     0.4,
+     1.2
+    ]
+   ],
+   "prop_r": "tactical_bandage"
+  },
+  "med_bandage_arm_right": {
+   "ticks": 88,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 46,
+   "slow": 0.25,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     5,
+     "bandage_tear",
+     0.45,
+     1.05
+    ],
+    [
+     16,
+     "bandage_wrap",
+     0.5,
+     0.92
+    ],
+    [
+     29,
+     "bandage_wrap",
+     0.5,
+     0.99
+    ],
+    [
+     42,
+     "bandage_wrap",
+     0.5,
+     1.06
+    ],
+    [
+     55,
+     "bandage_wrap",
+     0.5,
+     1.1300000000000001
+    ],
+    [
+     66,
+     "strap_tighten",
+     0.45,
+     1.15
+    ],
+    [
+     75,
+     "cloth_rustle",
+     0.4,
+     1.2
+    ]
+   ],
+   "prop_l": "tactical_bandage"
+  },
+  "med_bandage_leg": {
+   "ticks": 98,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 64,
+   "slow": 0.85,
+   "full_body": true,
+   "additive": [],
+   "sounds": [
+    [
+     12,
+     "bandage_tear",
+     0.45,
+     0.95
+    ],
+    [
+     19,
+     "bandage_wrap",
+     0.5,
+     0.92
+    ],
+    [
+     33,
+     "bandage_wrap",
+     0.5,
+     0.99
+    ],
+    [
+     47,
+     "bandage_wrap",
+     0.5,
+     1.06
+    ],
+    [
+     61,
+     "bandage_wrap",
+     0.5,
+     1.1300000000000001
+    ],
+    [
+     73,
+     "strap_tighten",
+     0.5,
+     1.0
+    ],
+    [
+     79,
+     "cloth_rustle",
+     0.4,
+     1.1
+    ]
+   ],
+   "prop_r": "tactical_bandage"
+  },
+  "med_bandage_torso": {
+   "ticks": 92,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 44,
+   "slow": 0.4,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     6,
+     "bandage_tear",
+     0.45,
+     1.0
+    ],
+    [
+     16,
+     "bandage_wrap",
+     0.5,
+     0.9
+    ],
+    [
+     36,
+     "bandage_wrap",
+     0.5,
+     0.96
+    ],
+    [
+     56,
+     "bandage_wrap",
+     0.5,
+     1.02
+    ],
+    [
+     72,
+     "strap_tighten",
+     0.5,
+     1.0
+    ],
+    [
+     79,
+     "cloth_rustle",
+     0.4,
+     1.1
+    ]
+   ],
+   "prop_r": "tactical_bandage"
+  },
+  "med_bandage_head": {
+   "ticks": 88,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 4,
+   "slow": 0.3,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     7,
+     "bandage_tear",
+     0.4,
+     1.1
+    ],
+    [
+     16,
+     "bandage_wrap",
+     0.45,
+     1.0
+    ],
+    [
+     34,
+     "bandage_wrap",
+     0.45,
+     1.06
+    ],
+    [
+     52,
+     "bandage_wrap",
+     0.45,
+     1.12
+    ],
+    [
+     67,
+     "strap_tighten",
+     0.4,
+     1.2
+    ]
+   ],
+   "prop_r": "tactical_bandage"
+  },
+  "med_tourniquet_arm": {
+   "ticks": 74,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 46,
+   "slow": 0.35,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     11,
+     "strap_slide",
+     0.5,
+     1.1
+    ],
+    [
+     18,
+     "strap_tighten",
+     0.65,
+     0.95
+    ],
+    [
+     35,
+     "ratchet",
+     0.5,
+     0.85
+    ],
+    [
+     43,
+     "ratchet",
+     0.5,
+     0.9299999999999999
+    ],
+    [
+     51,
+     "ratchet",
+     0.5,
+     1.01
+    ],
+    [
+     48,
+     "pain_gasp",
+     0.6,
+     0.85
+    ],
+    [
+     57,
+     "buckle",
+     0.55,
+     1.2
+    ],
+    [
+     61,
+     "exhale",
+     0.45,
+     0.95
+    ]
+   ],
+   "prop_r": "tourniquet"
+  },
+  "med_tourniquet_leg": {
+   "ticks": 86,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 64,
+   "slow": 0.85,
+   "full_body": true,
+   "additive": [],
+   "sounds": [
+    [
+     16,
+     "strap_slide",
+     0.55,
+     0.95
+    ],
+    [
+     20,
+     "strap_tighten",
+     0.7,
+     0.85
+    ],
+    [
+     38,
+     "ratchet",
+     0.5,
+     0.85
+    ],
+    [
+     46,
+     "ratchet",
+     0.5,
+     0.9299999999999999
+    ],
+    [
+     54,
+     "ratchet",
+     0.5,
+     1.01
+    ],
+    [
+     51,
+     "pain_gasp",
+     0.65,
+     0.8
+    ],
+    [
+     60,
+     "buckle",
+     0.6,
+     1.1
+    ],
+    [
+     65,
+     "exhale",
+     0.5,
+     0.9
+    ]
+   ],
+   "prop_r": "tourniquet"
+  },
+  "med_inject_thigh": {
+   "ticks": 54,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 52,
+   "slow": 0.3,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     12,
+     "cap_pop",
+     0.5,
+     1.5
+    ],
+    [
+     22,
+     "injector_click",
+     0.75,
+     1.25
+    ],
+    [
+     23,
+     "injector_hiss",
+     0.3,
+     1.7
+    ],
+    [
+     24,
+     "pain_gasp",
+     0.5,
+     1.0
+    ],
+    [
+     46,
+     "exhale",
+     0.5,
+     0.95
+    ]
+   ],
+   "prop_r": "autoinjector"
+  },
+  "med_inject_arm": {
+   "ticks": 54,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 36,
+   "slow": 0.25,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     12,
+     "cap_pop",
+     0.5,
+     1.5
+    ],
+    [
+     22,
+     "injector_click",
+     0.75,
+     1.3
+    ],
+    [
+     23,
+     "injector_hiss",
+     0.3,
+     1.7
+    ],
+    [
+     24,
+     "pain_gasp",
+     0.5,
+     1.05
+    ],
+    [
+     46,
+     "exhale",
+     0.5,
+     1.0
+    ]
+   ],
+   "prop_r": "autoinjector"
+  },
+  "med_splint_leg": {
+   "ticks": 112,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 64,
+   "slow": 0.9,
+   "full_body": true,
+   "additive": [],
+   "sounds": [
+    [
+     29,
+     "splint_creak",
+     0.5,
+     0.8
+    ],
+    [
+     31,
+     "pain_gasp",
+     0.7,
+     0.78
+    ],
+    [
+     45,
+     "splint_place",
+     0.5,
+     0.9
+    ],
+    [
+     54,
+     "strap_slide",
+     0.45,
+     1.0
+    ],
+    [
+     60,
+     "strap_tighten",
+     0.6,
+     0.9
+    ],
+    [
+     69,
+     "buckle",
+     0.5,
+     1.05
+    ],
+    [
+     78,
+     "strap_slide",
+     0.45,
+     1.1
+    ],
+    [
+     84,
+     "strap_tighten",
+     0.6,
+     0.98
+    ],
+    [
+     93,
+     "buckle",
+     0.5,
+     1.1500000000000001
+    ],
+    [
+     97,
+     "exhale",
+     0.5,
+     0.88
+    ]
+   ],
+   "prop_r": "medical_splint"
+  },
+  "med_splint_arm": {
+   "ticks": 98,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 46,
+   "slow": 0.35,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     14,
+     "splint_creak",
+     0.45,
+     0.95
+    ],
+    [
+     16,
+     "pain_gasp",
+     0.65,
+     0.85
+    ],
+    [
+     29,
+     "splint_place",
+     0.45,
+     1.05
+    ],
+    [
+     37,
+     "strap_slide",
+     0.45,
+     1.1
+    ],
+    [
+     43,
+     "strap_tighten",
+     0.6,
+     1.0
+    ],
+    [
+     53,
+     "buckle",
+     0.5,
+     1.2
+    ],
+    [
+     61,
+     "strap_slide",
+     0.45,
+     1.2000000000000002
+    ],
+    [
+     67,
+     "strap_tighten",
+     0.6,
+     1.08
+    ],
+    [
+     77,
+     "buckle",
+     0.5,
+     1.3
+    ],
+    [
+     84,
+     "exhale",
+     0.45,
+     0.95
+    ]
+   ],
+   "prop_r": "medical_splint"
+  },
+  "move_limp_left": {
+   "ticks": 26,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": true,
+   "additive": [
+    "head"
+   ],
+   "sounds": [],
+   "ref_speed": 0.13
+  },
+  "move_limp_right": {
+   "ticks": 26,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": true,
+   "additive": [
+    "head"
+   ],
+   "sounds": [],
+   "ref_speed": 0.13
+  },
+  "move_limp_both": {
+   "ticks": 32,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": true,
+   "additive": [
+    "head"
+   ],
+   "sounds": [],
+   "ref_speed": 0.1
+  },
+  "idle_wounded_torso": {
+   "ticks": 72,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head"
+   ],
+   "sounds": []
+  },
+  "move_wounded_torso": {
+   "ticks": 24,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head"
+   ],
+   "sounds": [],
+   "ref_speed": 0.17
+  },
+  "move_exhausted_idle": {
+   "ticks": 30,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm"
+   ],
+   "sounds": []
+  },
+  "move_exhausted_run": {
+   "ticks": 20,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head",
+    "torso",
+    "body"
+   ],
+   "sounds": [],
+   "ref_speed": 0.26
+  },
+  "move_sprint_start": {
+   "ticks": 12,
+   "loop": false,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm",
+    "body"
+   ],
+   "sounds": []
+  },
+  "move_sprint_stop": {
+   "ticks": 18,
+   "loop": false,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": true,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm",
+    "body"
+   ],
+   "sounds": [
+    [
+     4,
+     "boot_scrape",
+     0.35,
+     0.9
+    ]
+   ]
+  },
+  "move_tactical_crouch_idle": {
+   "ticks": 80,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": true,
+   "additive": [
+    "head"
+   ],
+   "sounds": []
+  },
+  "move_tactical_crouch_walk": {
+   "ticks": 28,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": true,
+   "additive": [
+    "head"
+   ],
+   "sounds": [],
+   "ref_speed": 0.065
+  },
+  "action_drink_canteen": {
+   "ticks": 44,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     18,
+     "sip",
+     0.45,
+     0.92
+    ],
+    [
+     24,
+     "sip",
+     0.45,
+     0.9700000000000001
+    ],
+    [
+     30,
+     "sip",
+     0.45,
+     1.02
+    ]
+   ]
+  },
+  "action_eat_ration": {
+   "ticks": 44,
+   "loop": false,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     11,
+     "bite",
+     0.45,
+     0.9
+    ],
+    [
+     21,
+     "bite",
+     0.45,
+     0.98
+    ],
+    [
+     31,
+     "bite",
+     0.45,
+     1.06
+    ]
+   ]
+  },
+  "action_radio_talk": {
+   "ticks": 80,
+   "loop": true,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [],
+   "sounds": [
+    [
+     0,
+     "radio_click",
+     0.35,
+     1.4
+    ]
+   ]
+  },
+  "action_terminal_use": {
+   "ticks": 90,
+   "loop": true,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 26,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [],
+   "sounds": []
+  },
+  "action_loot_container": {
+   "ticks": 110,
+   "loop": true,
+   "layer": "action",
+   "fp": true,
+   "cam_pitch": 40,
+   "slow": 0.0,
+   "full_body": true,
+   "additive": [],
+   "sounds": [
+    [
+     7,
+     "loot_rustle",
+     0.25,
+     1.15
+    ],
+    [
+     15,
+     "loot_rustle",
+     0.25,
+     0.7899999999999999
+    ],
+    [
+     24,
+     "loot_rustle",
+     0.25,
+     1.1099999999999999
+    ],
+    [
+     32,
+     "loot_rustle",
+     0.25,
+     0.75
+    ],
+    [
+     75,
+     "loot_rustle",
+     0.25,
+     1.12
+    ],
+    [
+     84,
+     "loot_rustle",
+     0.25,
+     0.85
+    ],
+    [
+     94,
+     "loot_rustle",
+     0.25,
+     1.15
+    ]
+   ]
+  },
+  "action_pickup_low": {
+   "ticks": 14,
+   "loop": false,
+   "layer": "impact",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm",
+    "body"
+   ],
+   "sounds": []
+  },
+  "hit_head": {
+   "ticks": 8,
+   "loop": false,
+   "layer": "impact",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm",
+    "body"
+   ],
+   "sounds": []
+  },
+  "hit_torso": {
+   "ticks": 8,
+   "loop": false,
+   "layer": "impact",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm",
+    "body"
+   ],
+   "sounds": []
+  },
+  "hit_left_arm": {
+   "ticks": 7,
+   "loop": false,
+   "layer": "impact",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm",
+    "body"
+   ],
+   "sounds": []
+  },
+  "hit_right_arm": {
+   "ticks": 7,
+   "loop": false,
+   "layer": "impact",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm",
+    "body"
+   ],
+   "sounds": []
+  },
+  "hit_legs": {
+   "ticks": 8,
+   "loop": false,
+   "layer": "impact",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": true,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm",
+    "rightLeg",
+    "leftLeg",
+    "body"
+   ],
+   "sounds": []
+  },
+  "state_pain_tremor": {
+   "ticks": 60,
+   "loop": true,
+   "layer": "tremor",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": false,
+   "additive": [
+    "head",
+    "torso",
+    "rightArm",
+    "leftArm"
+   ],
+   "sounds": []
+  },
+  "state_shock_collapse": {
+   "ticks": 90,
+   "loop": true,
+   "layer": "state",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.0,
+   "full_body": true,
+   "additive": [
+    "head"
+   ],
+   "sounds": []
+  },
+  "move_hard_landing": {
+   "ticks": 32,
+   "loop": false,
+   "layer": "impact",
+   "fp": false,
+   "cam_pitch": 0,
+   "slow": 0.7,
+   "full_body": true,
+   "additive": [],
+   "sounds": [
+    [
+     1,
+     "landing_thud",
+     0.8,
+     0.8
+    ],
+    [
+     5,
+     "pain_gasp",
+     0.6,
+     0.75
+    ],
+    [
+     19,
+     "exhale",
+     0.5,
+     0.82
+    ]
+   ]
+  }
+ }
+}
