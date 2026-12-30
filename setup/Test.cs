@@ -44,7 +44,7 @@ namespace SilentBearing
         private static Setup Open(bool remove) { var s = new Setup(remove); var root = (Border)s.W.Content; s.W.Content = null; var c = new Canvas(); c.Children.Add(root); s.W.Content = c; root.Width = 1000; root.Height = 620; s.W.Show(); return s; }
         private static async Task Shot(Setup s, string name)
         {
-            s.Tick(); await Task.Delay(420); await s.W.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); var r = (FrameworkElement)((Canvas)s.W.Content).Children[0];
+            s.Tick(); await Task.Delay(420); await s.W.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); var r = (FrameworkElement)((Canvas)s.W.Content).Children[0]; string hits = Hits.Look(r, true); Ok(name + ": buttons take clicks where they are", hits == "", hits);
             var b = new RenderTargetBitmap(1000, 620, 96, 96, PixelFormats.Pbgra32); b.Render(r); var p = new PngBitmapEncoder(); p.Frames.Add(BitmapFrame.Create(b)); using (var f = File.Create(Path.Combine(Work.Base, name + ".png"))) p.Save(f);
         }
         private static bool Same(string f, byte[] b) { return File.Exists(f) && File.ReadAllBytes(f).SequenceEqual(b); }

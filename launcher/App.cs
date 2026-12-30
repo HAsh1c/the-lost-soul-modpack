@@ -23,8 +23,8 @@ using System.Windows.Threading;
 [assembly: AssemblyCompany("HAsh1c")]
 [assembly: AssemblyProduct("Silent Bearing")]
 [assembly: AssemblyCopyright("© 2026 HAsh1c")]
-[assembly: AssemblyVersion("6.0.1.0")]
-[assembly: AssemblyFileVersion("6.0.1.0")]
+[assembly: AssemblyVersion("6.0.2.0")]
+[assembly: AssemblyFileVersion("6.0.2.0")]
 
 namespace SilentBearing
 {
@@ -107,7 +107,7 @@ namespace SilentBearing
         private void Home()
         {
             Bt("Play", OnPlay); Bt("Check", () => OnCheck(false)); Bt("Folder", () => OpenDir("")); Bt("AskYes", () => Answer(true)); Bt("AskNo", () => Answer(false));
-            Bt("Site", () => Open("https://hash1c.github.io/the-lost-soul-modpack/")); Bt("Tg", () => Open("https://t.me/The_Lost_Sou1")); Bt("Dc", () => Open("https://discord.gg/2VVnWUjtnh"));
+            Bt("Site", () => Open("https://hash1c.github.io/the-lost-soul-modpack/")); Bt("Tg", () => Open("https://t.me/Of_SilentBearing")); Bt("Dc", () => Open("https://discord.gg/2VVnWUjtnh"));
             Bt("NewsNo", () => { F<Border>("News").Visibility = Visibility.Collapsed; }); Bt("NewsYes", OnNews);
         }
 

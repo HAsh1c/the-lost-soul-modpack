@@ -21,8 +21,8 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("HAsh1c")]
 [assembly: AssemblyProduct("Silent Bearing Setup")]
 [assembly: AssemblyCopyright("© 2026 HAsh1c")]
-[assembly: AssemblyVersion("6.0.1.0")]
-[assembly: AssemblyFileVersion("6.0.1.0")]
+[assembly: AssemblyVersion("6.0.2.0")]
+[assembly: AssemblyFileVersion("6.0.2.0")]
 
 namespace SilentBearing
 {

@@ -48,7 +48,7 @@ namespace SilentBearing
 
         private static async Task Shot(Launcher l, string dir, string name)
         {
-            l.Tick(); await Task.Delay(420); await l.Window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); var r = (FrameworkElement)((Canvas)l.Window.Content).Children[0];
+            l.Tick(); await Task.Delay(420); await l.Window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); var r = (FrameworkElement)((Canvas)l.Window.Content).Children[0]; string hits = Hits.Look(r, name != "9_question"); Ok(name + ": buttons take clicks where they are", hits == "", hits);
             var b = new RenderTargetBitmap((int)r.ActualWidth, (int)r.ActualHeight, 96, 96, PixelFormats.Pbgra32); b.Render(r); var p = new PngBitmapEncoder(); p.Frames.Add(BitmapFrame.Create(b)); using (var f = File.Create(Path.Combine(dir, name + ".png"))) p.Save(f);
         }
 

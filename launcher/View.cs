@@ -121,4 +121,28 @@ namespace SilentBearing
             foreach (var t in list) { double[] q = t.Item3; g.PushTransform(new MatrixTransform(q[3] - q[0], q[4] - q[1], q[6] - q[0], q[7] - q[1], q[0], q[1])); g.DrawImage(t.Item2.Pic, new Rect(0, 0, 1, 1)); g.Pop(); }
         }
     }
+
+#if TEST
+    /// <summary>Every button must take the mouse exactly where it is drawn: not beside itself and not under something else.</summary>
+    internal static class Hits
+    {
+        private static System.Windows.Controls.Primitives.ButtonBase Up(DependencyObject o) { while (o != null) { var b = o as System.Windows.Controls.Primitives.ButtonBase; if (b != null && !(b is System.Windows.Controls.Primitives.RepeatButton)) return b; o = o is Visual ? VisualTreeHelper.GetParent(o) : LogicalTreeHelper.GetParent(o); } return null; }
+        private static string Name(System.Windows.Controls.Primitives.ButtonBase b) { return b == null ? "nothing" : b.Name.Length > 0 ? b.Name : Convert.ToString(b.Content); }
+        private static void All(DependencyObject o, System.Collections.Generic.List<System.Windows.Controls.Primitives.ButtonBase> to) { var b = o as System.Windows.Controls.Primitives.ButtonBase; if (b != null && b.IsVisible && b.IsEnabled && !(b is System.Windows.Controls.Primitives.RepeatButton)) to.Add(b); for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) All(VisualTreeHelper.GetChild(o, i), to); }
+        public static string Look(FrameworkElement root, bool centres)
+        {
+            var bad = new System.Collections.Generic.SortedSet<string>();
+            for (double y = 3; y < root.ActualHeight; y += 5) for (double x = 3; x < root.ActualWidth; x += 5)
+            {
+                var b = Up(root.InputHitTest(new Point(x, y)) as DependencyObject); if (b == null) continue; Rect r = b.TransformToAncestor(root).TransformBounds(new Rect(b.RenderSize)); r.Inflate(1, 1); if (!r.Contains(new Point(x, y))) bad.Add(Name(b) + " takes clicks outside itself");
+            }
+            if (centres) { var l = new System.Collections.Generic.List<System.Windows.Controls.Primitives.ButtonBase>(); All(root, l); foreach (var b in l)
+            {
+                Point c = b.TransformToAncestor(root).Transform(new Point(b.ActualWidth / 2, b.ActualHeight / 2)); bool seen = c.X > 0 && c.Y > 0 && c.X < root.ActualWidth && c.Y < root.ActualHeight; for (DependencyObject p = VisualTreeHelper.GetParent(b); p != null && p != root; p = VisualTreeHelper.GetParent(p)) { var v = p as System.Windows.Controls.ScrollViewer; if (v != null && !v.TransformToAncestor(root).TransformBounds(new Rect(v.RenderSize)).Contains(c)) seen = false; }
+                if (seen) { var h = Up(root.InputHitTest(c) as DependencyObject); if (h != b) bad.Add(Name(b) + " is covered by " + Name(h)); }
+            } }
+            return string.Join("; ", bad);
+        }
+    }
+#endif
 }
