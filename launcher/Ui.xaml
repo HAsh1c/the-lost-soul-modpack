@@ -195,6 +195,7 @@
             <Border Style="{StaticResource Cut}"/>
             <CheckBox x:Name="World" Content="Скачивать карту мира, около 6 ГБ"/>
             <CheckBox x:Name="CloseIt" Content="Закрывать лаунчер, когда игра запустилась"/>
+            <Button x:Name="Rules" Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="0,10,0,0" Content="Пользовательское соглашение"/>
           </StackPanel></ScrollViewer>
 
           <ScrollViewer x:Name="Page2" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed"><Grid Margin="40,0,24,30" MaxWidth="860">

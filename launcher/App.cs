@@ -20,10 +20,11 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Silent Bearing Launcher")]
 [assembly: AssemblyDescription("Лаунчер сборки Silent Bearing, Minecraft 1.21.1 NeoForge")]
-[assembly: AssemblyCompany("SoulBlock Studio")]
+[assembly: AssemblyCompany("HAsh1c")]
 [assembly: AssemblyProduct("Silent Bearing")]
-[assembly: AssemblyVersion("6.0.0.0")]
-[assembly: AssemblyFileVersion("6.0.0.0")]
+[assembly: AssemblyCopyright("© 2026 HAsh1c")]
+[assembly: AssemblyVersion("6.0.1.0")]
+[assembly: AssemblyFileVersion("6.0.1.0")]
 
 namespace SilentBearing
 {
@@ -53,7 +54,7 @@ namespace SilentBearing
             W.Icon = Pic(Res("icon.png")); F<Image>("Logo").Source = Pic(Res("logo.png")); F<Image>("BgLow").Source = Pic(Res("camp_low.jpg")); F<Image>("BgHigh").Source = Pic(Res("camp_high.jpg"));
             F<Border>("Air").Child = _air; F<Border>("SkinBox").Child = _skin; F<ListBox>("LogList").ItemsSource = _shown;
             Shell(); Home(); Settings(); Account(); Mods(); Journal(); _loading = false; Background(); Profile(); Refresh();
-            Log("Silent Bearing, лаунчер " + SelfUpdate.Mine.ToString(2) + ". Память компьютера: " + _pcRam + " ГБ, игре: " + _cfg.RamGb + " ГБ.");
+            Log("Silent Bearing, лаунчер " + SelfUpdate.Mine.ToString(3) + ". Память компьютера: " + _pcRam + " ГБ, игре: " + _cfg.RamGb + " ГБ.");
         }
 
         private void Shell()
@@ -200,7 +201,7 @@ namespace SilentBearing
             else if (!quiet && _installed) { if (await Ask("Обновлений нет", "Стоит последняя сборка, " + r.Tag + ". Если игра ведёт себя странно, можно проверить файлы и докачать повреждённые.", "Проверить файлы", "Закрыть") && await KeyOk()) await Install(true); }
             else if (!quiet) await Ask("Сборка ещё не установлена", "Последняя версия: " + r.Tag + ". Нажми «Установить» слева.", "Понятно", null);
             if (upd) return;
-            try { Version v = await Task.Run(() => SelfUpdate.Look(r, _cfg)); if (v != null) Tell("self", "Вышел лаунчер " + v.ToString(2), "Обновление займёт пару секунд, лаунчер откроется сам."); } catch (Exception e) { Log("[WARN] Обновление лаунчера: " + e.Message); }
+            try { Version v = await Task.Run(() => SelfUpdate.Look(r, _cfg)); if (v != null) Tell("self", "Вышел лаунчер " + v.ToString(3), "Обновление займёт пару секунд, лаунчер откроется сам."); } catch (Exception e) { Log("[WARN] Обновление лаунчера: " + e.Message); }
         }
 
         private void Tell(string kind, string title, string text) { _news = kind; Tx("NewsTitle").Text = title; Tx("NewsText").Text = text; F<Border>("News").Visibility = Visibility.Visible; }
@@ -223,7 +224,7 @@ namespace SilentBearing
             ram.ValueChanged += (s, e) => { if (_loading) return; _cfg.RamGb = (int)ram.Value; _cfg.Save(); RamText(); Refresh(); };
             var box = F<WrapPanel>("Presets"); foreach (PerformancePresetInfo i in PerformancePresets.All) { PerformancePresetInfo p = i; RadioButton r = Chip(box, "preset", p.Title, p.Id == _cfg.PerfPreset, () => Preset(p.Id)); r.MouseEnter += (s, e) => Describe(p.Id); r.MouseLeave += (s, e) => Describe(_cfg.PerfPreset); } Describe(_cfg.PerfPreset);
             var eff = F<WrapPanel>("Effects"); string[,] all = { { "snow", "Снег" }, { "rain", "Дождь" }, { "blowout", "Искры" }, { "fireflies", "Светлячки" }, { "none", "Ничего" } }; for (int i = 0; i < 5; i++) { string id = all[i, 0]; Chip(eff, "effect", all[i, 1], id == _cfg.LiveBgEffect, () => { _cfg.LiveBgEffect = id; _cfg.Save(); Background(); }); }
-            Bt("BgPick", () => { var d = new Microsoft.Win32.OpenFileDialog { Title = "Картинка для фона", Filter = "Картинки|*.jpg;*.jpeg;*.png;*.bmp;*.gif" }; if (d.ShowDialog(W) == true) { _cfg.CustomBgPath = d.FileName; _cfg.Save(); Background(); } }); Bt("BgReset", () => { _cfg.CustomBgPath = ""; _cfg.Save(); Background(); });
+            Bt("BgPick", () => { var d = new Microsoft.Win32.OpenFileDialog { Title = "Картинка для фона", Filter = "Картинки|*.jpg;*.jpeg;*.png;*.bmp;*.gif" }; if (d.ShowDialog(W) == true) { _cfg.CustomBgPath = d.FileName; _cfg.Save(); Background(); } }); Bt("Rules", () => Open("https://hash1c.github.io/the-lost-soul-modpack/agreement.html")); Bt("BgReset", () => { _cfg.CustomBgPath = ""; _cfg.Save(); Background(); });
             Tick("World", _cfg.DownloadWorld, v => _cfg.DownloadWorld = v); Tick("CloseIt", _cfg.CloseOnLaunch, v => _cfg.CloseOnLaunch = v);
         }
         private void Tick(string n, bool on, Action<bool> set) { var c = F<CheckBox>(n); c.IsChecked = on; c.Click += (s, e) => { set(c.IsChecked == true); _cfg.Save(); }; }
