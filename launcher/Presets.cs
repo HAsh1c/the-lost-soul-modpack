@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace TheLostSoulLauncher
+namespace SilentBearing
 {
     internal class PerformancePresetInfo
     {
@@ -74,7 +74,9 @@ namespace TheLostSoulLauncher
             "Better-Leaves",
             "Grassrise",
             "The_Lost_Soul_Realistic_Grass",
-            "TLS_Crisp_Nature_2K"
+            "TLS_Crisp_Nature_2K",
+            "TLS_Global_Realism_512x",
+            "TLS_Global_Realism_256x"
         };
 
         private static readonly string[] StandardVisualPacks = new[]
@@ -82,7 +84,8 @@ namespace TheLostSoulLauncher
             "file/The_Lost_Soul_Realistic_Grass.zip",
             "file/Better-Leaves-9.6.zip",
             "file/Grassrise-1.0.2-mc1.21.x.zip",
-            "file/The_Lost_Soul_Realistic_Grass_Full"
+            "file/The_Lost_Soul_Realistic_Grass_Full",
+            "file/TLS_Global_Realism_256x"
         };
 
         public static PerformancePresetInfo GetById(string id)

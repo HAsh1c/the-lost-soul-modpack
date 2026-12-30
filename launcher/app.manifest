@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="2.2.0.0" name="TheLostSoul.Launcher"/>
-  <description>The Lost Soul Minecraft 1.21.1 NeoForge Launcher</description>
+  <assemblyIdentity version="6.0.0.0" name="SilentBearing.Launcher"/>
+  <description>Silent Bearing Launcher</description>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
@@ -15,3 +15,6 @@
     </application>
   </compatibility>
 </assembly>
+
+
+
