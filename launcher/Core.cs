@@ -1,4 +1,4 @@
-﻿// Settings, start of the game, key and Ely.by: moved from the 4.0 launcher.
+// Settings, start of the game, key and Ely.by: moved from the 4.0 launcher.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -150,6 +150,7 @@ namespace SilentBearing
         public string CustomBgPath = "";
         public string LiveBgEffect = "snow";
         public string LauncherSig = "";
+        public string Channel = "normal"; // "normal" or "beta"
         private readonly List<string> _other = new List<string>();
         public string ModpackUrl = "https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest/download/SilentBearing_Modpack.zip";
 
@@ -231,6 +232,7 @@ namespace SilentBearing
                         case "custom_bg": CustomBgPath = v; break;
                         case "live_bg_effect": if (!string.IsNullOrEmpty(v)) LiveBgEffect = v; break;
                         case "launcher_sig": LauncherSig = v; break;
+                        case "channel": Channel = v == "beta" ? "beta" : "normal"; break;
                         default: _other.RemoveAll(o => o.StartsWith(k + "=", StringComparison.Ordinal)); _other.Add(k + "=" + v); break;
                     }
                 }
@@ -258,6 +260,7 @@ namespace SilentBearing
             sb.AppendLine("custom_bg=" + (CustomBgPath ?? ""));
             sb.AppendLine("live_bg_effect=" + (string.IsNullOrWhiteSpace(LiveBgEffect) ? "snow" : LiveBgEffect));
             if (!string.IsNullOrEmpty(LauncherSig)) sb.AppendLine("launcher_sig=" + LauncherSig);
+            if (Channel == "beta") sb.AppendLine("channel=beta");
             foreach (string o in _other) sb.AppendLine(o);
 
             string content = sb.ToString();
@@ -285,12 +288,13 @@ namespace SilentBearing
         public string UpdatedAt;
         public string DownloadUrl;
         public string Digest = "";
+        public byte[] Key; // the archive of the beta is encrypted
         public string Sig { get { return UpdatedAt + "|" + Size; } }
     }
 
     internal class ReleaseInfo
     {
-        public string Tag;
+        public string Tag, Title = "", Channel = "normal";
         public List<ReleaseAsset> Assets = new List<ReleaseAsset>();
     }
 
@@ -446,12 +450,35 @@ namespace SilentBearing
             return true;
         }
 
-        public static ReleaseInfo FetchLatestRelease()
+        public const string GithubBetaApi = "https://api.github.com/repos/HAsh1c/the-lost-soul-modpack/releases/tags/beta";
+        public const string BetaAsset = "SilentBearing_Beta.bin";
+
+        /// <summary>The beta differs from the normal version only by the archive of the pack: Minecraft and the map are shared.</summary>
+        public static ReleaseInfo FetchRelease(string channel, byte[] betaKey)
+        {
+            ReleaseInfo r = FetchLatestRelease();
+            return channel == "beta" ? WithBeta(r, FetchFrom(GithubBetaApi), betaKey) : r;
+        }
+
+        internal static ReleaseInfo WithBeta(ReleaseInfo r, ReleaseInfo b, byte[] betaKey)
+        {
+            ReleaseAsset a = b.Assets.Find(x => x.Name == BetaAsset);
+            if (b.Tag != "latest" && a == null) throw new Exception("Бета сейчас обновляется, попробуй через пару минут");
+            if (a == null) a = new ReleaseAsset { DownloadUrl = "https://github.com/HAsh1c/the-lost-soul-modpack/releases/download/beta/" + BetaAsset, UpdatedAt = "direct" };
+            var o = new ReleaseInfo { Channel = "beta", Tag = r.Tag == "latest" || b.Tag == "latest" ? "latest" : b.Title.Length > 0 ? b.Title : "beta" };
+            foreach (ReleaseAsset x in r.Assets) if (!x.Name.EndsWith("_Modpack.zip", StringComparison.OrdinalIgnoreCase)) o.Assets.Add(x);
+            o.Assets.Add(new ReleaseAsset { Name = "SilentBearing_Modpack.zip", Size = a.Size, UpdatedAt = a.UpdatedAt, DownloadUrl = a.DownloadUrl, Digest = a.Digest, Key = betaKey ?? new byte[0] });
+            return o;
+        }
+
+        public static ReleaseInfo FetchLatestRelease() { return FetchFrom(GithubLatestApi); }
+
+        private static ReleaseInfo FetchFrom(string api)
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)3072;
             try
             {
-                var req = (HttpWebRequest)WebRequest.Create(GithubLatestApi);
+                var req = (HttpWebRequest)WebRequest.Create(api);
                 req.UserAgent = "TheLostSoul-Launcher/2.1";
                 req.Timeout = 15000;
                 using (var resp = (HttpWebResponse)req.GetResponse())
@@ -463,6 +490,7 @@ namespace SilentBearing
                     var obj = ser.Deserialize<Dictionary<string, object>>(raw);
                     var info = new ReleaseInfo();
                     info.Tag = obj.ContainsKey("tag_name") ? Convert.ToString(obj["tag_name"]) : "latest";
+                    info.Title = obj.ContainsKey("name") ? Convert.ToString(obj["name"]) ?? "" : "";
                     if (obj.ContainsKey("assets") && obj["assets"] is ArrayList)
                     {
                         foreach (Dictionary<string, object> a in (ArrayList)obj["assets"])
@@ -485,7 +513,7 @@ namespace SilentBearing
                 // Fallback when api.github.com hits 403 rate limit (60 req/hr per IP):
                 // Direct github.com/releases/latest/download URLs have NO API rate limit!
                 string baseDl = "https://github.com/HAsh1c/the-lost-soul-modpack/releases/latest/download/";
-                var fallback = new ReleaseInfo { Tag = "latest" };
+                var fallback = new ReleaseInfo { Tag = "latest" }; if (api != GithubLatestApi) return fallback;
                 fallback.Assets.Add(new ReleaseAsset { Name = "TheLostSoul_Core.zip", DownloadUrl = baseDl + "TheLostSoul_Core.zip", UpdatedAt = "direct" });
                 fallback.Assets.Add(new ReleaseAsset { Name = "SilentBearing_Modpack.zip", DownloadUrl = baseDl + "SilentBearing_Modpack.zip", UpdatedAt = "direct" });
                 fallback.Assets.Add(new ReleaseAsset { Name = "TheLostSoul_World_part1.zip", DownloadUrl = baseDl + "TheLostSoul_World_part1.zip", UpdatedAt = "direct" });
@@ -919,6 +947,7 @@ namespace SilentBearing
         public bool Valid;
         public string Error;
         public string ExpiresInfo;
+        public byte[] BetaKey; // comes only for the keys that were given access to the beta
     }
 
     internal class ElyLoginResult
@@ -1063,6 +1092,12 @@ namespace SilentBearing
             return "";
         }
 
+        private static byte[] BetaOf(Dictionary<string, object> d)
+        {
+            string h = GetStr(d, "betaKey"); if (!GetBool(d, "beta") || h.Length != 64) return null;
+            try { var b = new byte[32]; for (int i = 0; i < 32; i++) b[i] = Convert.ToByte(h.Substring(i * 2, 2), 16); return b; } catch (FormatException) { return null; }
+        }
+
         private static bool GetBool(Dictionary<string, object> d, string k)
         {
             return d.ContainsKey(k) && d[k] != null && Convert.ToBoolean(d[k]);
@@ -1089,7 +1124,8 @@ namespace SilentBearing
                     Ok = ok,
                     Valid = ok && valid,
                     Error = GetStr(d, "error", "message"),
-                    ExpiresInfo = string.IsNullOrEmpty(exp) ? "Активен" : exp
+                    ExpiresInfo = string.IsNullOrEmpty(exp) ? "Активен" : exp,
+                    BetaKey = ok && valid ? BetaOf(d) : null
                 };
             }
             catch (Exception ex)
@@ -1115,7 +1151,7 @@ namespace SilentBearing
                 if (ok)
                 {
                     string exp = GetStr(d, "expiresAt", "expires_at", "expires");
-                    return new LicenseResult { Ok = true, Valid = true, ExpiresInfo = string.IsNullOrEmpty(exp) ? "Активирован" : exp };
+                    return new LicenseResult { Ok = true, Valid = true, ExpiresInfo = string.IsNullOrEmpty(exp) ? "Активирован" : exp, BetaKey = BetaOf(d) };
                 }
                 // Fallback: if already activated on this exact HWID, check it
                 var chk = CheckLicense(key, username);

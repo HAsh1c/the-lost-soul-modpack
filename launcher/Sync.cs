@@ -1,4 +1,4 @@
-﻿// Installs and updates the pack straight from the release archives: only new and changed files are downloaded.
+// Installs and updates the pack straight from the release archives: only new and changed files are downloaded.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -68,14 +68,49 @@ namespace SilentBearing
         public override void Write(byte[] a, int b, int c) { throw new NotSupportedException(); }
     }
 
+    /// <summary>AES-256 in counter mode: any part of the archive can be read without the rest.</summary>
+    internal class Cipher : IDisposable
+    {
+        public const int Head = 32; private readonly AesCryptoServiceProvider _aes; private readonly byte[] _iv;
+        public Cipher(byte[] key, byte[] iv) { _aes = new AesCryptoServiceProvider { Mode = CipherMode.ECB, Padding = PaddingMode.None, KeySize = 256, Key = key }; _iv = iv; }
+        public Stream Wrap(Stream s, long at) { return new Un(s, _aes.CreateEncryptor(), _iv, at); }
+        public void Dispose() { _aes.Dispose(); }
+
+        /// <summary>Head of the file: "SBBETA1" and zero, 16 bytes of the counter, 8 bytes to recognise the key.</summary>
+        public static Cipher Open(byte[] key, byte[] h)
+        {
+            if (Encoding.ASCII.GetString(h, 0, 7) != "SBBETA1") throw new Exception("Архив беты повреждён"); byte[] iv = h.Skip(8).Take(16).ToArray();
+            if (key == null || key.Length != 32 || !Mark(key, iv).SequenceEqual(h.Skip(24))) throw new Exception("Нет доступа к бете. Проверь ключ на странице «Аккаунт»"); return new Cipher(key, iv);
+        }
+        internal static byte[] Mark(byte[] key, byte[] iv) { using (var m = new HMACSHA256(key)) return m.ComputeHash(iv).Take(8).ToArray(); }
+
+        private class Un : Stream
+        {
+            private readonly Stream _in; private readonly ICryptoTransform _t; private readonly byte[] _iv, _c = new byte[4096], _k = new byte[4096]; private long _at; private long _have = -1;
+            public Un(Stream s, ICryptoTransform t, byte[] iv, long at) { _in = s; _t = t; _iv = iv; _at = at; }
+            private void Fill(long page)
+            {
+                for (int i = 0; i < 256; i++) { ulong add = (ulong)(page * 256 + i); int carry = 0; for (int j = 15; j >= 0; j--) { int v = _iv[j] + (int)(add & 255) + carry; _c[i * 16 + j] = (byte)v; carry = v >> 8; add >>= 8; } }
+                _t.TransformBlock(_c, 0, 4096, _k, 0); _have = page;
+            }
+            public override int Read(byte[] b, int o, int n) { int r = _in.Read(b, o, n); for (int i = 0; i < r; i++, _at++) { long p = _at >> 12; if (p != _have) Fill(p); b[o + i] ^= _k[_at & 4095]; } return r; }
+            protected override void Dispose(bool d) { if (d) { _t.Dispose(); _in.Dispose(); } base.Dispose(d); }
+            public override bool CanRead { get { return true; } } public override bool CanSeek { get { return false; } } public override bool CanWrite { get { return false; } }
+            public override long Length { get { throw new NotSupportedException(); } } public override long Position { get { return _at; } set { throw new NotSupportedException(); } }
+            public override void Flush() { } public override long Seek(long a, SeekOrigin b) { throw new NotSupportedException(); } public override void SetLength(long a) { throw new NotSupportedException(); } public override void Write(byte[] a, int b, int c) { throw new NotSupportedException(); }
+        }
+    }
+
     internal class RemoteZip
     {
+        private readonly Cipher _cipher; private readonly long _shift;
+        private Stream Body(HttpWebResponse r, long from) { Stream s = r.GetResponseStream(); return _cipher == null ? s : _cipher.Wrap(s, from); }
         public readonly List<ZipItem> Items = new List<ZipItem>();
         private readonly string _url;
         private volatile string _direct;
         private long _length;
 
-        public RemoteZip(string url, CancellationToken ct)
+        public RemoteZip(string url, CancellationToken ct, byte[] key = null)
         {
             _url = url;
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
@@ -86,6 +121,7 @@ namespace SilentBearing
                 int s = cr.LastIndexOf('/');
                 if (s < 0 || !long.TryParse(cr.Substring(s + 1), out _length)) throw new NoPartsException("Неизвестен размер архива");
             }
+            if (key != null) { byte[] h = Bytes(0, Cipher.Head, ct); _cipher = Cipher.Open(key, h); _shift = Cipher.Head; _length -= Cipher.Head; }
             ReadList(ct);
         }
 
@@ -97,7 +133,7 @@ namespace SilentBearing
                 string u = _direct;
                 var q = (HttpWebRequest)WebRequest.Create(u ?? _url);
                 q.UserAgent = "SilentBearing-Launcher/6"; q.Timeout = 30000; q.ReadWriteTimeout = 30000; q.AllowAutoRedirect = true;
-                q.AddRange(from, to);
+                q.AddRange(from + _shift, to + _shift);
                 HttpWebResponse r;
                 try { r = (HttpWebResponse)q.GetResponse(); }
                 catch (WebException e)
@@ -119,7 +155,7 @@ namespace SilentBearing
             {
                 try
                 {
-                    using (var r = Open(from, from + count - 1, ct)) using (var s = r.GetResponseStream()) { var b = new byte[count]; Full(s, b, count); return b; }
+                    using (var r = Open(from, from + count - 1, ct)) using (var s = Body(r, from)) { var b = new byte[count]; Full(s, b, count); return b; }
                 }
                 catch (OperationCanceledException) { throw; }
                 catch (NoPartsException) { throw; }
@@ -208,7 +244,7 @@ namespace SilentBearing
                 {
                     using (var r = Open(s[i].Offset, s[s.Count - 1].End - 1, ct))
                     using (ct.Register(() => { try { r.Close(); } catch { } }))
-                    using (var n = new BufferedStream(r.GetResponseStream(), 65536))
+                    using (var n = new BufferedStream(Body(r, s[i].Offset), 65536))
                     {
                         long pos = s[i].Offset; var h = new byte[30]; var junk = new byte[8192];
                         while (i < s.Count)
@@ -270,6 +306,8 @@ namespace SilentBearing
             catch { }
             return d;
         }
+        /// <summary>Which version of the pack lies in the folder: normal, beta or mixed when switching was interrupted.</summary>
+        public static string Channel(string dir) { string c = Get(Versions(dir), "channel"); return c.Length > 0 ? c : "normal"; }
         public static string Get(Dictionary<string, string> d, string k) { string v; return d.TryGetValue(k, out v) ? v : ""; }
 
         public static ReleaseAsset Core(ReleaseInfo r) { return r.Assets.FirstOrDefault(a => a.Name.Equals("TheLostSoul_Core.zip", StringComparison.OrdinalIgnoreCase) || a.Name.Equals("SilentBearing_Core.zip", StringComparison.OrdinalIgnoreCase)); }
@@ -281,6 +319,7 @@ namespace SilentBearing
         {
             var v = Versions(dir); ReleaseAsset p = Pack(r); string w = WorldSig(r);
             if (r.Tag == "latest") return false; // GitHub did not answer, the version is unknown
+            if (Channel(dir) != r.Channel) return true;
             return !Get(v, "release_tag").Equals(r.Tag, StringComparison.OrdinalIgnoreCase) || (p != null && Get(v, "modpack_sig") != p.Sig) || (world && w.Length > 0 && Get(v, "world_sig") != w);
         }
 
@@ -292,12 +331,23 @@ namespace SilentBearing
             _log("Релиз " + rel.Tag + ", файлов: " + rel.Assets.Count);
             bool coreNow = core != null && (check || !ModpackEngine.IsCoreInstalled(_dir) || (core.UpdatedAt != "direct" && cl != core.Sig));
             if (coreNow) { One(core, "core", "Minecraft и NeoForge", _dir); v["core_sig"] = core.Sig; Save(v); }
-            One(pack, "pack", "Сборка", _dir);
+            string had = Channel(_dir); if (had != rel.Channel) { v["channel"] = "mixed"; Save(v); }
+            One(pack, "pack", "Сборка", _dir); Worlds(v, rel.Channel); v["channel"] = rel.Channel; Save(v);
             ModpackEngine.EnsureJava21(_dir, _log, (t, p) => _say(t, p), _ct);
             bool mapNow = world && maps.Count > 0 && (check || !Directory.Exists(Path.Combine(_dir, "template")) || wl.Length == 0 || (wl != ws && !ws.Contains(":direct|")));
             v["modpack_sig"] = pack.Sig; v["release_tag"] = rel.Tag; Save(v);
             if (mapNow) { for (int i = 0; i < maps.Count; i++) One(maps[i], "map" + (i + 1), "Карта, часть " + (i + 1) + " из " + maps.Count, null); v["world_sig"] = ws; Save(v); }
             File.WriteAllText(Path.Combine(_dir, "tls_installed.txt"), "installed=" + DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"), new UTF8Encoding(false));
+        }
+
+        /// <summary>Each version has its own worlds: a world of the beta opened in the normal version would lose its new blocks for good.</summary>
+        private void Worlds(Dictionary<string, string> v, string to)
+        {
+            string at = Get(v, "worlds"); if (at.Length == 0) at = "normal"; if (at == to) return;
+            string now = Path.Combine(_dir, "saves"), aside = Path.Combine(_dir, "saves_" + at), back = Path.Combine(_dir, "saves_" + to);
+            if (Directory.Exists(now)) { if (Directory.Exists(aside)) Directory.Move(aside, aside + "_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss")); Directory.Move(now, aside); }
+            v["worlds"] = to; Save(v); if (Directory.Exists(back)) Directory.Move(back, now); else Directory.CreateDirectory(now);
+            _log("Миры прежней версии сборки лежат в папке saves_" + at + " и вернутся вместе с ней");
         }
 
         private void Save(Dictionary<string, string> v) { File.WriteAllLines(Path.Combine(_dir, "tls_versions.txt"), v.Select(x => x.Key + "=" + x.Value).ToArray(), new UTF8Encoding(false)); }
@@ -306,8 +356,8 @@ namespace SilentBearing
         private void One(ReleaseAsset a, string key, string title, string target)
         {
             _say(title + ": читаю список файлов", -1);
-            try { Parts(new RemoteZip(a.DownloadUrl, _ct), key, title, target); }
-            catch (NoPartsException e) { _log("[WARN] " + e.Message + ", качаю архив целиком: " + a.Name); Whole(a, title, target); }
+            try { Parts(new RemoteZip(a.DownloadUrl, _ct, a.Key), key, title, target); }
+            catch (NoPartsException e) { if (a.Key != null) throw new Exception("Бета не скачалась: " + e.Message); _log("[WARN] " + e.Message + ", качаю архив целиком: " + a.Name); Whole(a, title, target); }
         }
 
         internal void Parts(RemoteZip z, string key, string title, string target)
@@ -349,7 +399,7 @@ namespace SilentBearing
                     _say(title + ": " + Mb(d) + " из " + Mb(bytes) + (t > 1500 ? ", " + (d / 1048576.0 / (t / 1000.0)).ToString("0.0") + " МБ/с" : ""), bytes > 0 ? d * 100.0 / bytes : 100);
                 }, _ct);
             }
-            if (key == "pack") OldMods(z, was, root);
+            if (key == "pack") { OldMods(z, was, root); Leftovers(z, was, root); }
             string dir = Path.Combine(_dir, Home); if (!Directory.Exists(dir)) Directory.CreateDirectory(dir).Attributes |= FileAttributes.Hidden;
             File.WriteAllLines(Path.Combine(dir, key + ".txt"), z.Items.Select(i => i.Crc.ToString("x8") + "\t" + i.Rel).ToArray(), new UTF8Encoding(false));
         }
@@ -378,6 +428,19 @@ namespace SilentBearing
                 string to = Path.Combine(root, "mods_old"); Directory.CreateDirectory(to); to = Path.Combine(to, Path.GetFileName(f)); if (File.Exists(to)) File.Delete(to); File.Move(f, to);
                 _log((gone ? "Мода больше нет в сборке: " : "В сборке другая версия мода: ") + Path.GetFileName(f) + " (убран в mods_old)");
             }
+        }
+
+        /// <summary>Other files that left the pack are put aside if the player has not changed them, otherwise they would go on working.</summary>
+        private void Leftovers(RemoteZip z, Dictionary<string, uint> was, string root)
+        {
+            var now = new HashSet<string>(z.Items.Select(i => i.Rel), StringComparer.OrdinalIgnoreCase); int n = 0; string aside = Path.Combine(_dir, Home, "old_files");
+            foreach (var x in was)
+            {
+                string r = x.Key; if (now.Contains(r) || r.StartsWith("mods/", StringComparison.OrdinalIgnoreCase) || Own(r)) continue;
+                string p = Path.GetFullPath(Path.Combine(root, r.Replace('/', '\\'))); if (!p.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(p) || Crc.OfFile(p, _ct) != x.Value) continue;
+                string to = Path.Combine(aside, r.Replace('/', '\\')); Directory.CreateDirectory(Path.GetDirectoryName(to)); if (File.Exists(to)) File.Delete(to); File.Move(p, to); n++;
+            }
+            if (n > 0) _log("Файлов больше нет в сборке: " + n + " (убраны в " + Home + "\\old_files)");
         }
 
         internal static List<string> Ids(string jar)
@@ -412,30 +475,52 @@ namespace SilentBearing
     }
 
     /// <summary>Newer launcher from the release. Nothing older than the running one is ever installed.</summary>
+    /// <summary>A new launcher comes as its installer from the release launcher-vX.Y.Z. Nothing is downloaded before the player agrees.</summary>
     internal static class SelfUpdate
     {
+        private const string Api = "https://api.github.com/repos/HAsh1c/the-lost-soul-modpack/releases?per_page=100", Files = "https://github.com/HAsh1c/the-lost-soul-modpack/releases/download/", Setup = "SilentBearing_Setup.exe";
         private static string Me { get { return System.Reflection.Assembly.GetExecutingAssembly().Location; } }
-        public static Version Mine { get { return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version; } }
-        private static string Fresh { get { return Path.Combine(Path.GetDirectoryName(Me), "SilentBearing.new.exe"); } }
+        public static Version Mine { get { Version v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version; return new Version(v.Major, v.Minor, v.Build); } }
+        private static string Temp { get { return Path.Combine(Path.GetTempPath(), "SilentBearing_update"); } }
 
-        public static void Clean() { foreach (string f in new[] { Me + ".old", Fresh }) try { if (File.Exists(f)) File.Delete(f); } catch { } }
+        /// <summary>Removes what is left of an update that has already ended.</summary>
+        public static void Clean() { foreach (string f in new[] { Me + ".old", Path.Combine(Path.GetDirectoryName(Me), "SilentBearing.new.exe"), Path.Combine(Temp, Setup), Path.Combine(Temp, Setup + ".part") }) try { if (File.Exists(f)) File.Delete(f); } catch { } }
 
-        /// <summary>Downloads the launcher of the release when it has not been looked at yet; returns its version if it is newer.</summary>
-        public static Version Look(ReleaseInfo r, LauncherConfig cfg)
+        public static ReleaseAsset Look(out Version v)
         {
-            ReleaseAsset a = r.Assets.FirstOrDefault(x => x.Name.Equals("SilentBearing.exe", StringComparison.OrdinalIgnoreCase)); if (a == null || a.UpdatedAt == "direct" || a.Sig == cfg.LauncherSig) return null;
-            ModpackEngine.DownloadFileWithProgress(a.DownloadUrl, Fresh, null, CancellationToken.None);
-            if (a.Digest.StartsWith("sha256:")) using (var s = SHA256.Create()) using (var f = File.OpenRead(Fresh)) if (BitConverter.ToString(s.ComputeHash(f)).Replace("-", "").ToLowerInvariant() != a.Digest.Substring(7).ToLowerInvariant()) { f.Close(); File.Delete(Fresh); throw new Exception("Лаунчер скачался с ошибкой"); }
-            FileVersionInfo i = FileVersionInfo.GetVersionInfo(Fresh); var v = new Version(i.FileMajorPart, i.FileMinorPart, i.FileBuildPart, i.FilePrivatePart);
-            if (v > Mine && (i.ProductName ?? "").StartsWith("Silent Bearing")) return v;
-            File.Delete(Fresh); cfg.LauncherSig = a.Sig; cfg.Save(); return null;
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; var q = (HttpWebRequest)WebRequest.Create(Api); q.UserAgent = "SilentBearing-Launcher"; q.Timeout = 15000;
+            using (var r = q.GetResponse()) using (var s = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return Newest(s.ReadToEnd(), Mine, Files, out v);
         }
 
-        public static void Swap()
+        /// <summary>The newest installer that is newer than this launcher, or null.</summary>
+        internal static ReleaseAsset Newest(string json, Version mine, string from, out Version best)
         {
-            string old = Me + ".old"; if (File.Exists(old)) File.Delete(old); File.Move(Me, old);
-            try { File.Move(Fresh, Me); } catch { File.Move(old, Me); throw; }
-            Process.Start(new ProcessStartInfo { FileName = Me, UseShellExecute = true });
+            best = null; ReleaseAsset found = null; var j = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            foreach (Dictionary<string, object> r in j.Deserialize<List<Dictionary<string, object>>>(json))
+            {
+                if (true.Equals(r["draft"]) || true.Equals(r["prerelease"])) continue; var m = System.Text.RegularExpressions.Regex.Match(Convert.ToString(r["tag_name"]), @"^launcher-v(\d{1,5}\.\d{1,5}\.\d{1,5})$"); if (!m.Success) continue;
+                var v = new Version(m.Groups[1].Value); if (v <= mine || best != null && v <= best) continue;
+                foreach (Dictionary<string, object> a in ((System.Collections.IEnumerable)r["assets"]).Cast<Dictionary<string, object>>())
+                {
+                    string url = Convert.ToString(a["browser_download_url"]), sum = a.ContainsKey("digest") ? Convert.ToString(a["digest"]) : ""; if (Convert.ToString(a["name"]) != Setup || !sum.StartsWith("sha256:") || !url.StartsWith(from, StringComparison.Ordinal)) continue;
+                    best = v; found = new ReleaseAsset { Name = Setup, Size = Convert.ToInt64(a["size"]), DownloadUrl = url, Digest = sum, UpdatedAt = "" };
+                }
+            }
+            return found;
+        }
+
+        /// <summary>Downloads the installer and makes sure it is the very file from the release.</summary>
+        public static string Fetch(ReleaseAsset a, Version v, Action<long, long> progress, CancellationToken ct)
+        {
+            string f = Path.Combine(Temp, Setup); ModpackEngine.DownloadFileWithProgress(a.DownloadUrl, f, progress, ct); string sum; using (var s = SHA256.Create()) using (var i = File.OpenRead(f)) sum = BitConverter.ToString(s.ComputeHash(i)).Replace("-", "");
+            FileVersionInfo n = FileVersionInfo.GetVersionInfo(f); bool good = sum.Equals(a.Digest.Substring(7), StringComparison.OrdinalIgnoreCase) && n.ProductName == "Silent Bearing Setup" && new Version(n.FileMajorPart, n.FileMinorPart, n.FileBuildPart) >= v;
+            if (!good) { File.Delete(f); throw new Exception("Установщик скачался с ошибкой. Попробуй ещё раз."); } return f;
+        }
+
+        public static void Run(string setup, string game)
+        {
+            game = (game ?? "").TrimEnd('\\'); string args = "/update \"/old=" + Me + "\"" + (game.Length > 3 ? " \"/game=" + game + "\"" : "");
+            Process.Start(new ProcessStartInfo { FileName = setup, Arguments = args, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
         }
     }
 }

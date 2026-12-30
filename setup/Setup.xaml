@@ -42,7 +42,7 @@
 
           <StackPanel x:Name="P2" Visibility="Collapsed">
             <TextBlock Style="{StaticResource H1}" Text="Куда поставить"/>
-            <TextBlock Style="{StaticResource H2}" Text="Папка лаунчера"/>
+            <TextBlock Style="{StaticResource H2}" Text="Папка сборки"/>
             <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="Dir"/><Button x:Name="Browse" Grid.Column="1" Content="Выбрать" Margin="10,0,0,0"/></Grid>
             <TextBlock x:Name="DirNote" Style="{StaticResource Note}" Margin="0,10,0,0"/>
             <Border Style="{StaticResource Cut}"/>

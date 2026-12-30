@@ -178,6 +178,12 @@
         <Grid Margin="0,46,0,0">
           <ScrollViewer x:Name="Page1" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="40,0,40,40" MaxWidth="760" HorizontalAlignment="Stretch">
             <TextBlock Style="{StaticResource H1}" Text="Настройки"/>
+              <StackPanel x:Name="ChannelBox" Visibility="Collapsed">
+                <TextBlock Style="{StaticResource H2}" Text="Версия сборки"/>
+                <WrapPanel x:Name="Channels"/>
+                <TextBlock x:Name="ChannelText" Style="{StaticResource Note}"/>
+                <Border Style="{StaticResource Cut}"/>
+              </StackPanel>
             <TextBlock Style="{StaticResource H2}" Text="Папка игры"/>
             <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="Dir"/><Button x:Name="Browse" Grid.Column="1" Content="Выбрать" Margin="10,0,0,0"/></Grid>
             <Border Style="{StaticResource Cut}"/>
