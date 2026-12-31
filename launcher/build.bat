@@ -11,6 +11,6 @@ cd /d "%~dp0"
   /resource:Ui.xaml,Ui.xaml /resource:camp_low.jpg,camp_low.jpg /resource:camp_high.jpg,camp_high.jpg /resource:logo.png,logo.png /resource:icon.png,icon.png ^
   /lib:"%F%\WPF" /r:WindowsBase.dll /r:PresentationCore.dll /r:PresentationFramework.dll /r:"%F%\System.Xaml.dll" ^
   /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Web.Extensions.dll ^
-  App.cs Tools.cs View.cs Sync.cs Core.cs Presets.cs Skins.cs Test.cs
+  App.cs Warm.cs Tools.cs View.cs Sync.cs Core.cs Presets.cs Skins.cs Test.cs
 if errorlevel 1 exit /b 1
 echo Build OK: %OUT%

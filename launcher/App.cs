@@ -23,8 +23,8 @@ using System.Windows.Threading;
 [assembly: AssemblyCompany("HAsh1c")]
 [assembly: AssemblyProduct("Silent Bearing")]
 [assembly: AssemblyCopyright("© 2026 HAsh1c")]
-[assembly: AssemblyVersion("6.1.0.0")]
-[assembly: AssemblyFileVersion("6.1.0.0")]
+[assembly: AssemblyVersion("6.1.1.0")]
+[assembly: AssemblyFileVersion("6.1.1.0")]
 
 namespace SilentBearing
 {
@@ -180,24 +180,25 @@ namespace SilentBearing
             string why; if (ModpackEngine.IsModpackInstalled(_cfg.Dir, out why) && Installer.Channel(_cfg.Dir) == _cfg.Channel) await Start(); else await Install(false);
         }
 
-        private async Task Start()
+        private async Task Start(bool again = false)
         {
             if (Game() != null && !await Ask("Игра уже запущена", "Запустить ещё одну? Памяти понадобится вдвое больше.", "Запустить", "Не надо")) { Refresh(); return; }
             string bad = null; Begin(false);
             try
             {
                 var ct = _stop.Token; await Task.Run(() => ModpackEngine.EnsureJava21(_cfg.Dir, Log, (t, p) => Say(t, p), ct));
-                Say("Запускаю игру: первые секунды окна может не быть", 100); Process g = await Task.Run(() => ModpackEngine.LaunchMinecraft(_cfg, Log)); _game = g;
-                if (g != null) { Log("[OK] Игра запущена, процесс " + g.Id); End(); if (_cfg.CloseOnLaunch) { W.Close(); return; } W.WindowState = WindowState.Minimized; Watch(g); return; }
+                await Task.Run(() => Warm.Files(_cfg.Dir, (t, p) => Say(t, p), ct)); Say("Запускаю игру: первые секунды окна может не быть", 100); Process g = await Task.Run(() => ModpackEngine.LaunchMinecraft(_cfg, Log)); _game = g;
+                if (g != null) { Log("[OK] Игра запущена, процесс " + g.Id); End(); W.WindowState = WindowState.Minimized; if (_cfg.CloseOnLaunch && !await Task.Run(() => { try { return g.WaitForExit(150000); } catch { return false; } })) { W.Close(); return; } Watch(g, again); return; }
             }
             catch (OperationCanceledException) { }
             catch (Exception e) { bad = e.Message; Log("[ERROR] Запуск: " + bad); }
             End(); if (bad != null) await Ask("Игра не запустилась", bad, "Понятно", null);
         }
 
-        private async void Watch(Process g)
+        private async void Watch(Process g, bool again)
         {
-            int code = 0; await Task.Run(() => { try { g.WaitForExit(); code = g.ExitCode; } catch { } }); _game = null; Log("Игра закрыта, код " + code); if (code == 0) return;
+            int code = 0; await Task.Run(() => { try { g.WaitForExit(); code = g.ExitCode; } catch { } }); _game = null; Log("Игра закрыта, код " + code); if (code == 0) { if (_cfg.CloseOnLaunch) W.Close(); return; }
+            if (code == Warm.GuardCode && !again && Warm.Late(_cfg.Dir)) { Log("Игра грузилась дольше минуты, и защита сборки её не пустила. Запускаю ещё раз, теперь будет быстрее"); await Start(true); return; }
             W.WindowState = WindowState.Normal; W.Activate(); if (await Ask("Игра закрылась с ошибкой", "Могу посмотреть логи и найти причину.", "Показать причину", "Закрыть")) { Go(4); Why(); }
         }
 

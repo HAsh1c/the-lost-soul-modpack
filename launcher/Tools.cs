@@ -169,7 +169,7 @@ namespace SilentBearing
             if (File.Exists(p)) try
             {
                 List<string> l = Lines(p); string end = string.Join("\n", l.Skip(Math.Max(0, l.Count - 200)));
-                if (end.Contains("TLS Guard") && end.Contains("ЗАБЛОКИРОВАН")) { Log("[ERROR] Защита сборки не пустила игру: запуск устарел или был не из лаунчера. Нажми «Играть» здесь ещё раз."); found = true; }
+                if (end.Contains("TLS Guard") && end.Contains("ЗАБЛОКИРОВАН")) { string r = Warm.Reason(p); Log("[ERROR] Защита сборки не пустила игру. " + (r.Contains("истёк") ? "Игра грузилась дольше минуты. Нажми «Играть» ещё раз, второй запуск быстрее." : r.Contains("HWID") ? "Ключ запуска выдан для другого компьютера. Нажми «Играть» здесь ещё раз." : (r.Length > 0 ? r + " " : "") + "Нажми «Играть» здесь ещё раз.")); found = true; }
                 if (end.Contains("OutOfMemoryError")) { Log("[ERROR] Игре не хватило памяти. Добавь память в настройках, сейчас " + _cfg.RamGb + " ГБ."); found = true; }
                 if (end.Contains("MixinApplyError") || end.Contains("MixinTransformerError")) { Log("[ERROR] Два мода мешают друг другу. Если недавно ставил новый мод, выключи его."); found = true; }
                 if (end.Contains("DuplicateModsFoundException") || end.Contains("Duplicate mods")) { Log("[ERROR] Один мод лежит в двух версиях. Нажми «Проверить файлы» на странице «Моды и миры»."); found = true; }
@@ -178,7 +178,7 @@ namespace SilentBearing
             }
             catch (Exception e) { Log("[ERROR] Лог не прочитан: " + e.Message); }
             string c = Path.Combine(_cfg.Dir, "crash-reports"); FileInfo n = Directory.Exists(c) ? new DirectoryInfo(c).GetFiles("*.txt").OrderByDescending(f => f.LastWriteTime).FirstOrDefault() : null;
-            if (n != null) try { Put("Последний отчёт: " + n.Name + ", " + n.LastWriteTime.ToString("dd.MM.yyyy HH:mm")); foreach (string s in Lines(n.FullName).Where(s => s.StartsWith("Description:") || s.StartsWith("Caused by:") || s.StartsWith("java.") || s.StartsWith("net.") || s.StartsWith("com.")).Take(6)) { Put("  [ERROR] " + s.Trim()); found = true; } } catch { }
+            if (n != null && File.Exists(p) && n.LastWriteTime < File.GetLastWriteTime(p).AddMinutes(-10)) Put("Последний отчёт о вылете старый (" + n.LastWriteTime.ToString("dd.MM.yyyy HH:mm") + "), к этому запуску не относится"); else if (n != null) try { Put("Последний отчёт: " + n.Name + ", " + n.LastWriteTime.ToString("dd.MM.yyyy HH:mm")); foreach (string s in Lines(n.FullName).Where(s => s.StartsWith("Description:") || s.StartsWith("Caused by:") || s.StartsWith("java.") || s.StartsWith("net.") || s.StartsWith("com.")).Take(6)) { Put("  [ERROR] " + s.Trim()); found = true; } } catch { }
             if (!found) Log("[OK] Явной причины в логах нет");
         }
 
